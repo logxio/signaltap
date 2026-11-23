@@ -22,6 +22,17 @@ async function input(action, expected) {
   if (expected) await waitFor(async () => (await consoleEntries()).some(e => e.message.includes(expected)), expected);
   await sleep(650);
 }
+const IMAGE = { x: 288, y: 52, width: 272, height: 144 };
+function region(png, left, top, right, bottom) {
+  const levels = new Set();
+  let bright = 0;
+  for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
+    const alpha = png.data[(y * png.width + x) * 4 + 3];
+    if (alpha > 0) levels.add(alpha);
+    if (alpha >= 220) bright++;
+  }
+  return { levels: levels.size, bright };
+}
 async function frame(filename, gate = false, allowBlank = false) {
   const buffer = Buffer.from(await (await request('/api/screenshot/glasses')).arrayBuffer());
   const png = PNG.sync.read(buffer); assert.equal(png.width, 576); assert.equal(png.height, 288);
@@ -30,26 +41,18 @@ async function frame(filename, gate = false, allowBlank = false) {
   const brightRatio = lit / (png.width * png.height);
   if (!allowBlank) assert(brightRatio > 0.01, `${filename} bright ratio ${brightRatio} must exceed 1%`);
   if (gate) {
-    let border = 0;
-    for (let x = 8; x < 568; x++) {
-      const i = (44 * png.width + x) * 4;
-      if (png.data[i + 3] > 0 && Math.max(...png.data.subarray(i, i + 3)) > 64) border++;
-    }
-    assert(border > 500, `Confirmation card must have a continuous high-contrast top border; got ${border}`);
-    report.assertions.push(`confirmation border: ${border} lit pixels`);
+    let rule = 0;
+    for (const y of [44, 48, 244, 248]) for (let x = 8; x < 568; x++) if (png.data[(y * png.width + x) * 4 + 3] > 64) rule++;
+    assert(rule < 120, `Confirmation must stay borderless; ${rule} lit pixels on frame rows`);
+    report.assertions.push(`borderless confirmation: ${rule} lit pixels on frame rows`);
   }
   if (filename === '01_feed.png' || gate) {
-    const levels = new Set();
-    let bright = 0;
-    for (let y = 208; y < 236; y++) for (let x = 16; x < 288; x++) {
-      const offset = (y * png.width + x) * 4;
-      const alpha = png.data[offset + 3];
-      if (alpha > 0) levels.add(alpha);
-      if (alpha >= 244) bright++;
-    }
-    assert(levels.size >= 2 && bright >= 200, `${filename} Gray4 chart missing: ${levels.size} shades, ${bright} bright pixels`);
-    const graph = gate ? 'risk cap bar' : '24h sparkline';
-    report.assertions.push(`${graph}: ${levels.size} lit shades and ${bright} bright pixels in the image container`);
+    const { levels, bright } = region(png, IMAGE.x, IMAGE.y + (gate ? 96 : 84), IMAGE.x + IMAGE.width, IMAGE.y + (gate ? 120 : 144));
+    const numeral = region(png, IMAGE.x, IMAGE.y + 20, IMAGE.x + IMAGE.width, IMAGE.y + 66);
+    assert(levels >= 3 && bright >= (gate ? 30 : 100), `${filename} Gray4 graphic missing: ${levels} shades, ${bright} bright pixels`);
+    assert(numeral.levels >= 4 && numeral.bright >= 100, `${filename} large numeral missing: ${numeral.levels} shades, ${numeral.bright} bright pixels`);
+    const graph = gate ? 'hairline risk scale' : '24h trace';
+    report.assertions.push(`${graph}: ${levels} shades, ${bright} bright pixels; large numeral: ${numeral.levels} shades, ${numeral.bright} bright pixels`);
   }
   const sha256 = createHash('sha256').update(buffer).digest('hex');
   assert(!report.frames.some(frame => frame.sha256 === sha256), `${filename} repeated an earlier framebuffer`);
@@ -74,8 +77,8 @@ await waitFor(async () => {
 }, 'live Binance Spot Testnet account and Telegram Bot API');
 await waitFor(async () => {
   const image = PNG.sync.read(Buffer.from(await (await request('/api/screenshot/glasses')).arrayBuffer()));
-  return image.data[(235 * 576 + 32) * 4 + 3] > 0;
-}, '24h sparkline onscreen');
+  return region(image, IMAGE.x, IMAGE.y + 84, IMAGE.x + IMAGE.width, IMAGE.y + IMAGE.height).bright > 50;
+}, '24h trace onscreen');
 report.account = { endpoint: liveState.infoUrl, equityUsd: liveState.account.equity, usdt: liveState.account.usdt, holdings: liveState.account.positions, openOrders: liveState.account.openOrders };
 await sleep(800);
 await frame('01_feed.png');
@@ -92,7 +95,7 @@ const entries = await consoleEntries();
 const errors = entries.filter(e => e.level === 'error' || /\[uncaught\]|\[unhandledrejection\]|\[fetch\]/i.test(e.message));
 await writeFile('artifacts/simulator-console.json', JSON.stringify(entries, null, 2));
 assert.deepEqual(errors, [], `Console errors: ${JSON.stringify(errors)}`);
-report.assertions.push('feed → drafts → bordered confirmation → cancel → positions → root exit');
+report.assertions.push('feed → drafts → borderless confirmation → cancel → positions → root exit');
 report.assertions.push('zero console errors, uncaught exceptions and failed fetches');
 report.applicationChecksPassed = true;
 report.hardwareExitDialogVerified = false;

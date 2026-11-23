@@ -3,312 +3,186 @@
     "id": 0,
     "level": "debug",
     "message": "[vite] connecting...",
-    "ts": 1795433925316
+    "ts": 1795435478619
   },
   {
     "id": 1,
     "level": "log",
     "message": "[EvenAppBridge] Bridge initialized",
-    "ts": 1795433925322
+    "ts": 1795435478626
   },
   {
     "id": 2,
     "level": "debug",
     "message": "[ShadowTimers] setInterval id=2 delay=30000ms queued (queue=2)",
-    "ts": 1795433925338
+    "ts": 1795435478643
   },
   {
     "id": 3,
     "level": "debug",
     "message": "[vite] connected.",
-    "ts": 1795433925338
+    "ts": 1795435478644
   },
   {
     "id": 4,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433925452
+    "ts": 1795435478759
   },
   {
     "id": 5,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433925454
+    "ts": 1795435478763
   },
   {
     "id": 6,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433925660
+    "ts": 1795435478885
   },
   {
     "id": 7,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433925662
+    "ts": 1795435486773
   },
   {
     "id": 8,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433932490
+    "level": "info",
+    "message": "signaltap.view drafts",
+    "ts": 1795435489112
   },
   {
     "id": 9,
     "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433937767
+    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2},\"textEvent\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2}}",
+    "ts": 1795435489112
   },
   {
     "id": 10,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433943003
+    "ts": 1795435489234
   },
   {
     "id": 11,
     "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433948546
+    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventSource\":1},\"sysEvent\":{\"eventSource\":1}}",
+    "ts": 1795435489939
   },
   {
     "id": 12,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433959298
+    "level": "info",
+    "message": "signaltap.view confirm",
+    "ts": 1795435490044
   },
   {
     "id": 13,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433964344
+    "ts": 1795435490168
   },
   {
     "id": 14,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433979402
+    "ts": 1795435490171
   },
   {
     "id": 15,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433985436
+    "level": "info",
+    "message": "signaltap.view positions",
+    "ts": 1795435490776
   },
   {
     "id": 16,
     "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433990895
+    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2},\"textEvent\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2}}",
+    "ts": 1795435490776
   },
   {
     "id": 17,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795433995917
+    "ts": 1795435490899
   },
   {
     "id": 18,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434001144
+    "ts": 1795435490902
   },
   {
     "id": 19,
     "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434006373
+    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2},\"textEvent\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2}}",
+    "ts": 1795435491533
   },
   {
     "id": 20,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434011652
+    "ts": 1795435491655
   },
   {
     "id": 21,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434016929
+    "ts": 1795435491656
   },
   {
     "id": 22,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434022197
+    "ts": 1795435492003
   },
   {
     "id": 23,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434022425
+    "level": "info",
+    "message": "signaltap.view feed",
+    "ts": 1795435492186
   },
   {
     "id": 24,
     "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434027436
+    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2},\"textEvent\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2}}",
+    "ts": 1795435492186
   },
   {
     "id": 25,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434032709
+    "ts": 1795435492311
   },
   {
     "id": 26,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434048610
+    "ts": 1795435492313
   },
   {
     "id": 27,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434053879
+    "level": "info",
+    "message": "signaltap.exit requested mode=1",
+    "ts": 1795435492840
   },
   {
     "id": 28,
     "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434054098
+    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":3,\"eventSource\":1},\"sysEvent\":{\"eventType\":3,\"eventSource\":1}}",
+    "ts": 1795435492840
   },
   {
     "id": 29,
     "level": "log",
     "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434059138
+    "ts": 1795435492840
   },
   {
     "id": 30,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434064375
-  },
-  {
-    "id": 31,
-    "level": "info",
-    "message": "signaltap.view drafts",
-    "ts": 1795434066828
-  },
-  {
-    "id": 32,
-    "level": "log",
-    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2},\"textEvent\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2}}",
-    "ts": 1795434066828
-  },
-  {
-    "id": 33,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434066950
-  },
-  {
-    "id": 34,
-    "level": "log",
-    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventSource\":1},\"sysEvent\":{\"eventSource\":1}}",
-    "ts": 1795434067508
-  },
-  {
-    "id": 35,
-    "level": "info",
-    "message": "signaltap.view confirm",
-    "ts": 1795434067610
-  },
-  {
-    "id": 36,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434067732
-  },
-  {
-    "id": 37,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434067734
-  },
-  {
-    "id": 38,
-    "level": "info",
-    "message": "signaltap.view positions",
-    "ts": 1795434068341
-  },
-  {
-    "id": 39,
-    "level": "log",
-    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2},\"textEvent\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2}}",
-    "ts": 1795434068341
-  },
-  {
-    "id": 40,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434068463
-  },
-  {
-    "id": 41,
-    "level": "log",
-    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2},\"textEvent\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2}}",
-    "ts": 1795434069094
-  },
-  {
-    "id": 42,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434069215
-  },
-  {
-    "id": 43,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434069642
-  },
-  {
-    "id": 44,
-    "level": "info",
-    "message": "signaltap.view feed",
-    "ts": 1795434069746
-  },
-  {
-    "id": 45,
-    "level": "log",
-    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2},\"textEvent\":{\"containerID\":2,\"containerName\":\"main\",\"eventType\":2}}",
-    "ts": 1795434069746
-  },
-  {
-    "id": 46,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434069867
-  },
-  {
-    "id": 47,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434069868
-  },
-  {
-    "id": 48,
-    "level": "info",
-    "message": "signaltap.exit requested mode=1",
-    "ts": 1795434070400
-  },
-  {
-    "id": 49,
-    "level": "log",
-    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":3,\"eventSource\":1},\"sysEvent\":{\"eventType\":3,\"eventSource\":1}}",
-    "ts": 1795434070400
-  },
-  {
-    "id": 50,
-    "level": "log",
-    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
-    "ts": 1795434070401
-  },
-  {
-    "id": 51,
     "level": "info",
     "message": "signaltap.exit acknowledged mode=1 accepted=true",
-    "ts": 1795434070401
+    "ts": 1795435492841
   }
 ]

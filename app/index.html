@@ -1,44 +1,55 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SignalTap</title><link rel="icon" href="data:,"></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#F5F4F0"><title>SignalTap</title><link rel="icon" href="data:,"></head>
 <body><main id="companion" hidden>
-<header class="top"><a class="brand" href="./">SignalTap<span class="dot"></span></a><span class="environment">BINANCE SPOT TESTNET</span><span id="bridge-status">Companion console</span></header>
+<header class="top"><span class="brand">SignalTap</span><span id="bridge-status" class="pill">Companion</span></header>
 <div id="market-tape" class="tape"></div>
 <section class="workspace">
-  <div class="focus"><div class="section-line"><h1 id="view-name">Glance Feed</h1><span>576 × 288</span></div>
-    <div class="optic"><div id="hud" data-view="feed"><div id="hud-header"></div><div id="hud-main">SignalTap<br>Connecting to live Testnet markets…</div><canvas id="hud-graph" width="272" height="28" hidden></canvas><div id="hud-footer">Tap Voice   Swipe Drafts / Balances   2x Exit</div></div></div>
-    <nav class="gestures" aria-label="Glasses touchpad"><button data-action="up">↑ Up</button><button data-action="down">↓ Down</button><button data-action="click">Tap</button><button data-action="double_click">Double tap</button><button data-action="long_press">Hold</button><button data-action="long_press_release">Release</button></nav>
-    <div class="signal"><span id="signal-source">Waiting for Telegram alpha</span><p id="signal-text">Messages about tracked markets appear here.</p></div>
-    <form id="intent-form" class="command"><label for="intent-input">Intent console</label><div><input id="intent-input" value="buy 0.05 eth and reply In" autocomplete="off" aria-label="Voice text test"><button>Review ↗</button></div></form>
+  <div class="focus">
+    <div class="device">
+      <div class="demo-meta"><span id="view-name">Feed</span><span>G2 · 576×288</span></div>
+      <div class="lens"><canvas id="hud" width="576" height="288" data-view="feed"></canvas></div>
+      <nav class="controls" aria-label="Glasses touchpad">
+        <span class="wheel"><button data-action="up" aria-label="Up"><svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg></button><button data-action="down" aria-label="Down"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button></span>
+        <button class="key primary" data-action="click">Tap</button>
+        <span class="wheel words"><button data-action="long_press">Hold</button><button data-action="long_press_release">Release</button></span>
+        <button class="key icon" data-action="double_click" aria-label="Double tap to exit"><svg viewBox="0 0 16 16"><path d="M5.2 4.6a5 5 0 1 0 5.6 0M8 2.5v5"/></svg></button>
+      </nav>
+    </div>
+    <div class="card signal"><span id="signal-source" class="label">Waiting for Telegram signals</span><p id="signal-text">Messages about tracked markets appear here.</p></div>
+    <form id="intent-form" class="card command"><label for="intent-input">Intent</label><div class="inline"><input id="intent-input" value="buy 0.05 eth and reply In" autocomplete="off" aria-label="Voice text test"><button class="key primary">Review</button></div></form>
     <p id="notice" role="status"></p>
   </div>
-  <aside><section><div class="section-line"><h2>Connection</h2><span class="live">●</span></div><form id="pair-form" hidden><label for="pair-input">Backend pairing code</label><input id="pair-input" inputmode="numeric" pattern="[0-9]{6}" required><button class="wide">Pair</button></form><p id="market-status">Connecting to Testnet</p><p id="telegram-status">Telegram · setup required</p><p id="voice-status">Voice · setup required</p><div class="wallet"><span id="wallet-status">Waiting for spot balances</span><code id="wallet">Binance Spot Testnet account</code></div></section>
-  <section><h2>Risk limits</h2><div class="risk-caption"><span>Draft exposure</span><span id="risk-exposure">$0 / $500</span></div><svg class="risk-meter" viewBox="0 0 240 12" role="img" aria-label="Draft notional against the order cap"><line x1="4" y1="6" x2="236" y2="6" stroke="#34473b" stroke-width="2"/><line id="risk-fill" x1="4" y1="6" x2="4" y2="6" stroke="#a3cbb9" stroke-width="2"/><circle id="risk-point" cx="4" cy="6" r="3" fill="#a3cbb9"/></svg><form id="risk-form"><label for="cap">Per order · USD</label><input id="cap" type="number" min="10" max="500" value="500" required><button class="wide">Save cap</button></form></section>
-  <section><details><summary>Balances &amp; Orders</summary><ul id="balance-rows"></ul></details></section>
-  <section><h2>Signal injection</h2><form id="signal-form"><label for="signal-input">Development input</label><textarea id="signal-input" rows="3">ETH watching the breakout. Long bias.</textarea><button class="wide">Send to feed ↗</button></form></section></aside>
+  <aside>
+    <section class="card"><h2>Connection</h2><form id="pair-form" hidden><label for="pair-input">Pairing code</label><input id="pair-input" inputmode="numeric" pattern="[0-9]{6}" required><button class="key primary wide">Pair</button></form><p id="market-status">Connecting to Testnet</p><p id="telegram-status">Telegram · setup required</p><p id="voice-status">Voice · setup required</p><div class="wallet"><strong id="wallet-status">Waiting for spot balances</strong><span id="wallet">Binance Spot Testnet account</span></div></section>
+    <section class="card"><h2>Risk cap</h2><div class="risk-caption"><span>Draft exposure</span><span id="risk-exposure">$0 / $500</span></div><div class="risk-track" role="img" aria-label="Draft notional against the order cap"><i id="risk-fill"></i></div><form id="risk-form"><label for="cap">Per order · USD</label><div class="inline"><input id="cap" type="number" min="10" max="500" value="500" required><button class="key">Save</button></div></form></section>
+    <section class="card"><h2>Balances</h2><ul id="balance-rows"></ul></section>
+    <section class="card"><h2>Signal injection</h2><form id="signal-form"><textarea id="signal-input" rows="3" aria-label="Development signal">ETH watching the breakout. Long bias.</textarea><button class="key wide">Send to feed</button></form></section>
+  </aside>
 </section>
-<details class="audit" open><summary>Audit stream <span>Structured execution events</span></summary><div id="audit" role="log"></div></details>
-<footer>SignalTap 0.1 <span>Telegram → intent → physical tap → Testnet receipt</span></footer>
+<details class="card audit"><summary>Audit stream</summary><div id="audit" role="log"></div></details>
 </main>
 <main id="public" hidden>
-  <header class="public-top"><a class="public-brand" href="./">SignalTap</a><a id="public-link" href="./ledger">Open ledger</a></header>
+  <header class="public-top"><a class="public-brand" href="./">SignalTap</a><nav class="switch" aria-label="Pages"><a data-page="demo" href="./">Demo</a><a data-page="ledger" href="./ledger">Ledger</a></nav></header>
   <h1 id="public-title">Try SignalTap</h1>
   <div class="public-grid">
     <section id="demo-main" aria-label="G2 optical preview">
-      <div class="demo-meta"><span id="demo-view" aria-live="polite">Glance Feed</span><span>576 × 288</span></div>
-      <div class="demo-optic"><canvas id="demo-hud" role="img" width="576" height="288"></canvas></div>
-      <nav class="demo-buttons" aria-label="Glasses temple and R1 gestures">
-        <button data-gesture="up">Swipe Up</button><button data-gesture="down">Swipe Down</button><button data-gesture="click">Tap</button>
-        <button id="demo-voice">Hold Voice Demo</button><button data-gesture="double_click">Double Tap</button>
-      </nav>
-      <p class="demo-hint">Swipe Down to open drafts. Tap to review. Swipe Down to cancel and see orders.</p>
+      <div id="demo-device" class="device">
+        <div class="demo-meta"><span id="demo-view" aria-live="polite">Feed</span><span>G2 · 576×288</span></div>
+        <div class="lens"><canvas id="demo-hud" role="img" width="576" height="288"></canvas><i class="sign-bar"></i></div>
+        <nav class="controls" aria-label="Glasses temple and R1 gestures">
+          <span class="wheel"><button data-gesture="up" aria-label="Swipe up"><svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg></button><button data-gesture="down" aria-label="Swipe down"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button></span>
+          <button class="key primary" data-gesture="click">Tap</button>
+          <button class="key" id="demo-voice"><svg viewBox="0 0 16 16"><path d="M8 2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-4 0v-3a2 2 0 0 1 2-2zM4.5 7.5a3.5 3.5 0 0 0 7 0M8 11v2.5"/></svg>Hold voice</button>
+          <button class="key icon" data-gesture="double_click" aria-label="Double tap to exit"><svg viewBox="0 0 16 16"><path d="M5.2 4.6a5 5 0 1 0 5.6 0M8 2.5v5"/></svg></button>
+        </nav>
+      </div>
     </section>
-    <section class="public-ledger" aria-label="Exchange ledger">
-      <h2 id="ledger-title">Binance Spot Testnet ledger</h2>
-      <div class="ledger-meta"><span id="public-status" role="status">Connecting to Binance Spot Testnet</span><span id="ledger-freshness"></span></div>
-      <p id="ledger-empty" hidden>No receipts to display.</p>
+    <section class="public-ledger card" aria-label="Exchange ledger">
+      <div class="ledger-head"><h2 id="ledger-title">Binance Spot Testnet</h2><span class="pill"><i></i><span id="public-status" role="status">Connecting</span></span><span id="ledger-freshness"></span></div>
+      <p id="ledger-empty" hidden>No receipts yet.</p>
       <div class="ledger-scroll" tabindex="0" aria-label="Exchange orders">
         <table id="ledger-table" hidden>
-          <thead><tr><th scope="col">Order ID</th><th scope="col">Symbol</th><th class="ledger-detail" scope="col">Side</th><th class="ledger-detail" scope="col">Type</th><th class="ledger-detail" scope="col">Price</th><th class="ledger-detail" scope="col">Filled qty</th><th scope="col">Status</th><th class="ledger-detail" scope="col">Time</th><th class="ledger-detail" scope="col">Receipt ref</th></tr></thead>
+          <thead><tr><th class="num" scope="col">Order</th><th class="ledger-detail" scope="col">Symbol</th><th class="ledger-detail" scope="col">Side</th><th class="ledger-detail" scope="col">Type</th><th class="num" scope="col">Price</th><th class="ledger-detail num" scope="col">Filled</th><th scope="col">Status</th><th class="num" scope="col">Time</th><th class="ledger-detail" scope="col">Receipt</th></tr></thead>
           <tbody id="ledger-rows"></tbody>
         </table>
       </div>

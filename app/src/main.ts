@@ -3,7 +3,8 @@ import { AudioInputSource, CreateStartUpPageContainer, ImageContainerProperty, I
 import { api, apiBase, events, pair, resumeSession, type Draft, type Receipt, type State } from './api';
 import { eventTypeOf } from './events';
 import { glassesRow } from './glasses-text';
-import { capBar, GRAPH, paintGraph, sparkline } from './gray4';
+import { confirmCard, equityCard, feedCard, IMAGE, statusCard } from './gray4';
+import { actionPage, imageBytes, listPage, paintPage, splitPage, textPage, type Page } from './hud';
 import { readHistory } from './public-api';
 import { mountPublic } from './public';
 import { hasNativeBridge } from './sandbox';
@@ -14,8 +15,7 @@ let exitPending = false, exited = false, startupAttempted = false;
 let bridge: EvenAppBridge | undefined, started = false, busy = false, mic = false;
 let voiceText = '', notice = '', chunks: Uint8Array[] = [], bytes = 0;
 let timer: number | undefined, receiptTimer: number | undefined, captureTimer: number | undefined;
-let renderChain = Promise.resolve(), last = ['', '', ''];
-let lastLayout = '', lastGraph = '';
+let renderChain = Promise.resolve(), shown: Page | undefined, lastImage = '';
 let history: { symbol: string; data?: PriceHistory; refreshAt: number } | undefined;
 const $ = (id: string) => document.getElementById(id)!;
 const money = (n: number | undefined | null) => n == null ? 'n/a' : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -42,124 +42,130 @@ function refreshHistory(symbol: string) {
       if (request === history) schedule();
     });
 }
-function lines(): [string, string, string] {
+const FOOT = 'Swipe select   Tap review   2x exit';
+function page(): Page {
   const coin = state?.signal?.coin ?? 'ETH';
-  const mark = state?.markets.find(m => m.coin === coin)?.mark;
+  const mark = Number(state?.markets.find(m => m.coin === coin)?.mark) || undefined;
   const live = state?.marketStatus === 'connected' && Date.now() - state.marketAt < 15000;
-  const heading = { feed: 'Glance Feed', drafts: 'Drafts', positions: 'Balances & Orders', voice: 'Voice', confirm: 'Tap to Sign', receipt: 'Receipt' }[view];
-  const header = `${heading}  |  Binance Spot Testnet`;
-  let main = '', footer = 'Tap Voice   Swipe Drafts / Balances   2x Exit';
+  const note = notice && view !== 'confirm' && view !== 'receipt' ? `\n${notice}` : '';
+  const account = state?.account;
   if (view === 'feed') {
     const signal = state?.signal;
-    const chart = history?.symbol === `${coin}USDT` ? history.data : undefined;
-    const tag = chart?.status === 'live' ? ' · 24h' : chart?.status === 'cached' ? ' · 24h cached' : '';
-    const price = mark ? `${coin} $${money(Number(mark))}${live ? '' : ' (cached)'}${tag}` : 'Connecting to Binance Spot Testnet…';
-    main = signal ? `${signal.source === 'telegram' ? 'Telegram' : 'Developer'} · ${shorten(signal.author, 20)} · #${shorten(signal.channel, 18)}\n${glassesRow(signal.text.replace(/\s+/g, ' '), 2)}\n${price} · ${signal.bias.toUpperCase()}`
-      : `Telegram · ${state?.telegramStatus === 'connected' ? 'Listening for signals' : 'Connecting…'}\n${price}\n${state?.account.equity == null ? 'Loading spot balances…' : `Spot equity $${money(state.account.equity)}`}`;
-  } else if (view === 'drafts') {
-    const choices = draftChoices();
-    main = choices.map((label, i) => `${i === Math.min(cursor, choices.length - 1) ? '>' : ' '} ${label.replace(' and reply ', ' + Reply ')}`).join('\n');
-    footer = 'Swipe Select   Tap Review   2x Exit';
-  } else if (view === 'positions') {
-    const account = state?.account;
-    const positions = account?.positions.map(p => `${p.coin} ${qty(p.qty)}`) ?? [];
-    const order = account?.openOrders[0], count = account?.openOrders.length ?? 0;
-    const rows = positions.length ? [positions.slice(0, 3).join('   '), positions.slice(3).join('   ')].filter(Boolean) : [];
-    main = account?.equity == null ? 'Waiting for spot balances…' : [
-      `${live && !state?.accountError ? 'Equity' : 'Cached equity'} $${money(account.equity)} · Free $${money(Number(account.usdt.free))} USDT`,
-      ...rows,
-      order ? `Orders ${count} · ${order.side} ${qty(order.qty)} ${order.coin} @ $${money(Number(order.price))}` : 'Open orders 0',
-      `${posCursor === 0 ? '>' : ' '} Sell 50% ${activeHolding()?.coin ?? coin}   ${posCursor === 1 ? '>' : ' '} Sell All`,
-    ].join('\n');
-    footer = 'Swipe Select   Tap Review   2x Exit';
-  } else if (view === 'voice') {
-    main = `${mic ? 'Listening…' : busy ? 'Transcribing…' : 'Tap or hold to speak'}\n${voiceText || '“Buy 0.05 ETH and reply In”'}\nReview the draft, then tap to sign.`;
-    footer = 'Release or Tap Review   Down Cancel';
-  } else if (view === 'confirm' && draft) {
-    const order = draft.orders[0];
-    const cancelled = draft.cancellations;
-    const label = draft.intent.action === 'flatten' ? 'SELL ALL FREE BALANCES'
-      : draft.intent.action === 'close' ? `SELL ${draft.intent.closePercent}% ${draft.intent.coin} FREE`
-      : order ? `${order.type} ${order.side} ${qty(order.qty)} ${order.coin}` : '';
-    const reply = draft.intent.reply ? glassesRow(`Reply “${shorten(draft.intent.reply, 65)}”`, 2) : 'Telegram receipt after execution';
-    main = order ? [label, `Last $${money(Number(order.mark))}${order.limitPrice ? ` · Limit $${money(Number(order.limitPrice))}` : ''}`,
-      `Notional $${money(draft.orders.reduce((n, o) => n + Number(o.notional), 0))}${draft.orders.length > 1 ? ` · ${draft.orders.length} orders` : ' · Spot 1x'}`,
-      `CAP OK · $${draft.cap} per order`, reply].join('\n')
-      : cancelled.length ? `CANCEL ${cancelled.length} ${cancelled[0].coin} ORDER${cancelled.length > 1 ? 'S' : ''}\n${cancelled.slice(0, 2).map(o => `#${o.orderId} ${o.side} ${qty(o.qty)} @ $${money(Number(o.price))}`).join('\n')}\n${reply}`
-      : `POST TO TELEGRAM\n${glassesRow(`“${shorten(draft.intent.reply || '', 140)}”`, 4)}`;
-    footer = busy ? 'Waiting for Binance and Telegram…' : 'Tap Sign & Send   Down Cancel';
-  } else if (view === 'receipt') {
-    const results = receipt?.orders ?? [];
-    main = [`Result ${receipt?.status.toUpperCase() || 'PENDING'}`,
-      ...results.slice(0, 2).map(o => `${o.coin} ${o.status} ${o.error ?? `#${o.orderId}`}`),
-      results.length > 2 ? `+${results.length - 2} orders in Audit Log` : receipt?.error ?? '',
-      `Telegram ${receipt?.telegram.status || 'pending'}${receipt?.telegram.messageId ? ` · #${receipt.telegram.messageId}` : ''}`,
-    ].filter(Boolean).join('\n');
-    footer = 'Returning to Glance Feed…';
+    const closes = history?.symbol === `${coin}USDT` ? history.data?.closes ?? [] : [];
+    const main = signal ? signal.text.replace(/\s+/g, ' ')
+      : state?.telegramStatus === 'connected' ? 'Listening on Telegram' : 'Connecting to Telegram…';
+    const meta = signal ? `${signal.source === 'telegram' ? 'Telegram' : 'Developer'} · ${signal.author}\n#${signal.channel}\n${signal.bias.toUpperCase()} bias`
+      : account?.equity == null ? 'Loading spot balances…' : `Spot equity\n$${money(account.equity)}`;
+    const price = mark ?? closes.at(-1);
+    return splitPage('feed', 'Feed', main, `${meta}${live || !price ? '' : '\nCached price'}${note}`, 'Tap voice   Swipe drafts   2x exit',
+      { key: `feed:${coin}:${price}:${closes.join()}`, draw: () => feedCard(coin, price, closes) });
   }
-  if (notice && view !== 'confirm' && view !== 'receipt') main = `${main}\n${shorten(notice, view === 'feed' ? 44 : 90)}`;
-  return [header, main.split('\n').slice(0, view === 'feed' ? 5 : 6).map(row => glassesRow(row)).join('\n'), footer];
+  if (view === 'drafts') {
+    const choices = draftChoices().map(label => label.replace(' and reply ', ' + reply '));
+    return listPage('drafts', 'Drafts', notice ? [...choices.slice(0, 4), notice] : choices, Math.min(cursor, choices.length - 1), FOOT);
+  }
+  if (view === 'positions') {
+    const holdings = account?.positions.filter(p => Number(p.qty) > 0) ?? [];
+    const pairs = holdings.map(p => `${p.coin} ${qty(p.qty)}`);
+    const rows = [0, 2, 4].map(i => pairs.slice(i, i + 2).join('   ')).filter(Boolean);
+    const body = account?.equity == null ? 'Waiting for spot balances…'
+      : `${rows.join('\n') || 'No spot holdings'}\n${qty(account.usdt.free)} USDT free${note}`;
+    const order = account?.openOrders[0], count = account?.openOrders.length ?? 0;
+    const slices = [...holdings.map(p => ({ coin: p.coin, usd: p.valueUsd })),
+      { coin: 'USDT', usd: Number(account?.usdt.free ?? 0) + Number(account?.usdt.locked ?? 0) }];
+    const orderLine = order ? `${count} OPEN · ${order.side} ${qty(order.qty)} ${order.coin}` : 'NO OPEN ORDERS';
+    return actionPage('positions', live && !state?.accountError ? 'Balances' : 'Balances · cached', body,
+      [`Sell 50% ${activeHolding()?.coin ?? coin}`, 'Sell all'], posCursor, FOOT,
+      { key: `equity:${account?.equity}:${slices.map(s => s.usd).join()}:${orderLine}`, draw: () => equityCard(account?.equity, slices, orderLine) });
+  }
+  if (view === 'voice') {
+    return textPage('voice', 'Voice', mic ? 'Listening…' : busy ? 'Transcribing…' : 'Hold to speak',
+      `${voiceText ? `“${voiceText}”` : '“Buy 0.05 ETH and reply In”'}${note}`, 'Release review   Down cancel');
+  }
+  if (view === 'confirm' && draft) {
+    const order = draft.orders[0];
+    const footer = busy ? 'Sending to Binance…' : 'Tap sign   Down cancel';
+    const reply = draft.intent.reply ? `Reply “${shorten(draft.intent.reply, 65)}”` : 'Telegram receipt after fill';
+    if (order) {
+      const label = draft.intent.action === 'flatten' ? 'SELL ALL FREE'
+        : draft.intent.action === 'close' ? `SELL ${draft.intent.closePercent}% ${draft.intent.coin}` : `${order.side} ${qty(order.qty)} ${order.coin}`;
+      const notional = draft.orders.reduce((n, o) => n + Number(o.notional), 0);
+      const pricing = `${order.type === 'LIMIT' ? `Limit $${money(Number(order.limitPrice))}` : `Market · $${money(Number(order.mark))}`}`;
+      return splitPage('confirm', 'Tap to sign', label,
+        `${pricing}${draft.orders.length > 1 ? `\n${draft.orders.length} orders` : ''}\n${reply}`, footer,
+        { key: `risk:${notional}:${draft.cap}`, draw: () => confirmCard(notional, draft!.cap) });
+    }
+    const cancelled = draft.cancellations;
+    return cancelled.length
+      ? textPage('confirm', 'Tap to sign', `Cancel ${cancelled.length} ${cancelled[0].coin} order${cancelled.length > 1 ? 's' : ''}`,
+        `${cancelled.slice(0, 2).map(o => `#${o.orderId} ${o.side} ${qty(o.qty)} at $${money(Number(o.price))}`).join('\n')}\n${reply}`, footer)
+      : textPage('confirm', 'Tap to sign', 'Post to Telegram', `“${shorten(draft.intent.reply || '', 140)}”`, footer);
+  }
+  if (view === 'receipt') {
+    const results = receipt?.orders ?? [];
+    const first = results[0];
+    const status = first?.status ?? receipt?.status.toUpperCase() ?? 'PENDING';
+    const telegram = `Telegram ${receipt?.telegram.status || 'pending'}${receipt?.telegram.messageId ? ` · #${receipt.telegram.messageId}` : ''}`;
+    const extra = results.length > 1 ? `\n+${results.length - 1} more in audit log` : receipt?.error ? `\n${receipt.error}` : '';
+    const detail = first?.executedQty && Number(first.executedQty) > 0
+      ? `${first.coin} ${qty(first.executedQty)}${first.avgFillPrice ? ` AT $${money(Number(first.avgFillPrice))}` : ''}` : first?.error ?? '';
+    return splitPage('receipt', 'Receipt', receipt?.status === 'rejected' ? 'Not executed' : 'Signed and sent',
+      `${telegram}${extra}`, 'Returning to feed…',
+      { key: `receipt:${receipt?.id}`, draw: () => statusCard(first?.orderId ? `ORDER #${first.orderId}` : 'RESULT', status, detail.toUpperCase()) });
+  }
+  return textPage('feed', 'Feed', 'SignalTap', 'Connecting to Binance Spot Testnet…', '');
 }
 function menu() { return new MenuContainerProperty({ menuItems: ['Voice', 'Drafts', 'Balances', 'Sell All'].map((itemName, i) => new MenuItemProperty({ itemID: i + 1, itemName })) }); }
-const imageSlot = { xPosition: GRAPH.x, yPosition: GRAPH.y, width: GRAPH.width, height: GRAPH.height, containerID: 4, containerName: 'chart' };
-function containers(content: string[], confirm: boolean, graph: string) {
+const IMAGE_ID = 9, IMAGE_NAME = 'card';
+function containers(next: Page) {
   return {
-    containerTotalNum: 3 + Number(Boolean(graph)),
-    textObject: content.map((text, i) => new TextContainerProperty({
-      containerID: i + 1, containerName: ['header', 'main', 'footer'][i],
-      xPosition: 0, yPosition: [0, 44, 246][i], width: 576, height: [42, graph === 'price' ? 160 : 200, 42][i],
-      textColor: i === 1 ? 4 : 2, isEventCapture: i === 1 ? 1 : 0, paddingLength: i === 1 ? 8 : 2,
-      borderWidth: i === 1 && confirm ? 2 : 0, borderColor: i === 1 && confirm ? 15 : 0, content: text,
+    containerTotalNum: next.slots.length + Number(Boolean(next.image)),
+    textObject: next.slots.map((slot, i) => new TextContainerProperty({
+      containerID: i + 1, containerName: slot.name, xPosition: slot.x, yPosition: slot.y, width: slot.w, height: slot.h,
+      textColor: slot.color, isEventCapture: slot.capture ? 1 : 0, paddingLength: 0, borderWidth: 0, content: slot.text,
     })),
-    ...(graph ? { imageObject: [new ImageContainerProperty(imageSlot)] } : {}),
+    ...(next.image ? { imageObject: [new ImageContainerProperty({ xPosition: IMAGE.x, yPosition: IMAGE.y, width: IMAGE.width, height: IMAGE.height, containerID: IMAGE_ID, containerName: IMAGE_NAME })] } : {}),
     menuObject: menu(),
   };
 }
 async function render() {
   const symbol = `${state?.signal?.coin ?? 'ETH'}USDT`;
   if (view === 'feed') refreshHistory(symbol);
-  const content = lines(), confirm = view === 'confirm';
-  const exposure = confirm ? Math.max(0, ...(draft?.orders ?? []).map(o => Number(o.notional))) : 0;
-  const cap = (confirm ? draft?.cap : state?.risk.maxNotional) ?? 500, x = 4 + 232 * Math.min(1, exposure / cap);
-  const graph = view === 'feed' ? 'price' : confirm && draft?.orders.length ? 'risk' : '';
-  const closes = history?.symbol === symbol ? history.data?.closes ?? [] : [];
-  const graphKey = graph === 'price' ? `${symbol}:${closes.join(',')}` : graph === 'risk' ? `${exposure}:${cap}` : '';
-  const layout = `${confirm}:${graph}`;
+  const next = page();
+  const exposure = view === 'confirm' ? draft?.orders.reduce((n, o) => n + Number(o.notional), 0) ?? 0 : 0;
+  const cap = (view === 'confirm' ? draft?.cap : state?.risk.maxNotional) ?? 500;
   safeText('risk-exposure', `$${money(exposure)} / $${cap}`);
-  $('risk-fill').setAttribute('x2', String(x)); $('risk-point').setAttribute('cx', String(x));
-  ['hud-header', 'hud-main', 'hud-footer'].forEach((id, i) => safeText(id, content[i]));
-  $('hud').classList.toggle('confirm', view === 'confirm'); $('hud').setAttribute('data-view', view);
-  safeText('view-name', content[0].split('  |  ')[0]);
+  $('risk-fill').style.transform = `scaleX(${Math.min(1, exposure / cap)})`;
+  paintPage($('hud') as HTMLCanvasElement, next);
+  $('hud').setAttribute('data-view', view);
+  safeText('view-name', next.slots[0].text);
   if (!bridge || exitPending || exited) return;
   if (!started) {
     if (startupAttempted) return;
     startupAttempted = true;
-    const result = await bridge.createStartUpPageContainer(new CreateStartUpPageContainer(containers(content, confirm, graph)));
+    const result = await bridge.createStartUpPageContainer(new CreateStartUpPageContainer(containers(next)));
     if (result !== 0) throw new Error(`Display startup returned ${result}`);
-    started = true; lastLayout = layout; last = content;
-  } else if (lastLayout !== layout) {
-    const ok = await bridge.rebuildPageContainer(new RebuildPageContainer(containers(content, confirm, graph)));
+    started = true; lastImage = '';
+  } else if (shown?.key !== next.key) {
+    const ok = await bridge.rebuildPageContainer(new RebuildPageContainer(containers(next)));
     if (!ok) throw new Error('Display rebuild was rejected.');
-    lastLayout = layout; lastGraph = ''; last = content;
+    lastImage = '';
   } else {
-    for (let i = 0; i < 3; i++) if (last[i] !== content[i]) {
-      const ok = await bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: i + 1, containerName: ['header', 'main', 'footer'][i], content: content[i] }));
+    for (const [i, slot] of next.slots.entries()) {
+      const before = shown.slots[i];
+      if (before.text === slot.text && before.color === slot.color) continue;
+      const ok = await bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: i + 1, containerName: slot.name, content: slot.text, textColor: slot.color }));
       if (!ok) throw new Error('Display update was rejected.');
     }
-    last = content;
   }
-  if (lastGraph === graphKey) return;
-  const imageData = graph === 'price' ? sparkline(closes) : graph === 'risk' ? capBar(exposure, cap) : undefined;
-  paintGraph($('hud-graph') as HTMLCanvasElement, graph === 'price' && !closes.length ? undefined : imageData);
-  if (imageData) {
-    const { containerID, containerName } = imageSlot;
-    const result = await bridge.updateImageRawData(new ImageRawDataUpdate({ containerID, containerName, imageData }));
-    if (result !== ImageRawDataUpdateResult.success) {
-      safeText('notice', `G2 chart update returned ${result}.`);
-      return;
-    }
+  shown = next;
+  if (!next.image || lastImage === next.image.key) return;
+  const result = await bridge.updateImageRawData(new ImageRawDataUpdate({ containerID: IMAGE_ID, containerName: IMAGE_NAME, imageData: imageBytes(next.image) }));
+  if (result !== ImageRawDataUpdateResult.success) {
+    safeText('notice', `G2 card update returned ${result}.`);
+    return;
   }
-  lastGraph = graphKey;
+  lastImage = next.image.key;
 }
 function schedule() {
   if (timer !== undefined) return;
@@ -252,6 +258,7 @@ async function route(event: EvenHubEvent) {
   }
   if (types.includes(OsEventTypeList.CLICK_EVENT)) await input('click', true);
 }
+const PRICES_DOWN = 'Binance prices unavailable. Retrying…', BALANCES_DOWN = 'Spot balances unavailable. Retrying…';
 function update(next: State) {
   state = next;
   safeText('market-status', `Binance Spot Testnet · ${state.marketStatus === 'connected' ? 'live' : state.marketStatus}`);
@@ -271,7 +278,9 @@ function update(next: State) {
   }));
   if (document.activeElement !== $('cap')) ($('cap') as HTMLInputElement).value = String(state.risk.maxNotional);
   safeText('voice-status', `Voice · ${state.voiceStatus.replaceAll('_', ' ')}`);
-  if (state.marketError || state.accountError) showError(state.marketError ? 'Binance prices unavailable. Retrying…' : 'Spot balances unavailable. Retrying…');
+  const feedError = state.marketError ? PRICES_DOWN : state.accountError ? BALANCES_DOWN : '';
+  if (feedError) showError(feedError);
+  else if (notice === PRICES_DOWN || notice === BALANCES_DOWN) { notice = ''; safeText('notice', ''); }
   schedule();
 }
 function log(row: unknown) {

@@ -39,27 +39,31 @@ try {
     await target.locator(`#demo-hud[data-view="${view}"]`).waitFor();
   }
   async function click(name) { await page.getByRole('button', { name, exact: true }).click(); }
-  await page.getByText('Live exchange history').waitFor();
-  await page.waitForFunction(() => document.querySelector('#demo-hud').getAttribute('aria-label').includes('24h price'));
+  await page.locator('#public-status[data-live="true"]').waitFor();
+  await page.waitForFunction(() => document.querySelector('#demo-hud').dataset.chart === 'live');
+  const underlined = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => getComputedStyle(el).textDecorationLine.includes('underline')).length);
+  assert.equal(underlined, 0, 'No underlined text');
   assert.deepEqual(await hud.evaluate(canvas => [canvas.width, canvas.height, canvas.clientWidth, canvas.clientHeight]), [576, 288, 576, 288]);
   await page.screenshot({ path: 'artifacts/browser-demo.png' });
   const start = Date.now();
   await assertView(page, 'feed');
-  await click('Swipe Down'); await assertView(page, 'drafts');
+  await click('Swipe down'); await assertView(page, 'drafts');
   await click('Tap'); await assertView(page, 'confirm');
-  await click('Swipe Down'); await assertView(page, 'positions');
+  await click('Swipe down'); await assertView(page, 'positions');
   const elapsed = Date.now() - start;
   assert(elapsed < 10_000, `Sandbox took ${elapsed} ms`);
-  await click('Swipe Up'); await assertView(page, 'feed');
-  const voice = page.getByRole('button', { name: 'Hold Voice Demo' });
+  await click('Swipe up'); await assertView(page, 'feed');
+  const voice = page.getByRole('button', { name: 'Hold voice' });
   await voice.hover(); await page.mouse.down();
   await assertView(page, 'voice');
   await page.mouse.up();
   await assertView(page, 'confirm');
   await click('Tap'); await assertView(page, 'receipt');
-  await click('Double Tap'); await assertView(page, 'exit');
+  await page.locator('#ledger-rows tr.arrive').waitFor();
+  await page.screenshot({ path: 'artifacts/browser-receipt.png' });
+  await click('Double tap to exit'); await assertView(page, 'exit');
   await click('Tap'); await assertView(page, 'feed');
-  await page.getByRole('link', { name: 'Open ledger' }).click();
+  await page.getByRole('link', { name: 'Ledger', exact: true }).click();
   await page.getByRole('heading', { name: 'Binance Spot Testnet ledger' }).waitFor();
   for (const pair of expected) {
     const [id, status] = pair.split(':');
@@ -69,7 +73,7 @@ try {
   await page.screenshot({ path: 'artifacts/browser-ledger.png' });
 
   const phone = await open(devices['iPhone 13']);
-  await phone.getByRole('button', { name: 'Swipe Down' }).tap();
+  await phone.getByRole('button', { name: 'Swipe down' }).tap();
   await phone.getByRole('button', { name: 'Tap', exact: true }).tap();
   await assertView(phone, 'confirm');
   const size = await phone.locator('#demo-hud').evaluate(canvas =>

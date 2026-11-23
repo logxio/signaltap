@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-23T11:41:05.960Z",
+  "timestamp": "2026-11-23T12:04:48.240Z",
   "simulator": "http://127.0.0.1:9898",
   "version": "0.9.5",
   "frames": [
@@ -7,29 +7,29 @@
       "filename": "01_feed.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.04656153549382716,
-      "sha256": "b6c58594b7fa982afa066caa826fd24a6d93caf6c33a495e64614d756845172f"
+      "brightRatio": 0.04616367669753087,
+      "sha256": "3e773340b6b1af6db7e1db16e0bb08faa73418dc3635201a09ac5f0654ba9ff2"
     },
     {
       "filename": "02_drafts.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.01646291473765432,
-      "sha256": "37d05baf7c97af7729024ea5361fb530adedd5d7d3831f948a0869c303018e1d"
+      "brightRatio": 0.013075086805555556,
+      "sha256": "b846b793febf0e2f11dd08c759bd17860d5c18e9d7e9d1d2aa045dff7434e7d4"
     },
     {
       "filename": "03_confirm_gate.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.05974512924382716,
-      "sha256": "66a11044c7ba75c00a1f245d880e54f6918441fa0c7237227c702467ec47b247"
+      "brightRatio": 0.029483748070987654,
+      "sha256": "c1eb465a172735d04b8cb2174f293950b2551bdbf4101e470084c537ae84134f"
     },
     {
       "filename": "04_positions.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.027856143904320986,
-      "sha256": "dcbc6672071fdd0b1324ff3509a6bf5fd1f2ea3c1e1e3136ebef1ecf224ef513"
+      "brightRatio": 0.04067201967592592,
+      "sha256": "7381ec3cb7de44c15ba387aa28460cf767b9eb49d35661c10309b9438baea7bc"
     },
     {
       "filename": "05_exit_request.png",
@@ -41,19 +41,19 @@
   ],
   "assertions": [
     "official simulator ping: pong",
-    "24h sparkline: 4 lit shades and 544 bright pixels in the image container",
-    "confirmation border: 560 lit pixels",
-    "risk cap bar: 2 lit shades and 564 bright pixels in the image container",
+    "24h trace: 9 shades, 563 bright pixels; large numeral: 9 shades, 1299 bright pixels",
+    "borderless confirmation: 0 lit pixels on frame rows",
+    "hairline risk scale: 7 shades, 114 bright pixels; large numeral: 9 shades, 1049 bright pixels",
     "root double-click: official SDK shutDownPageContainer(1) acknowledged true",
-    "feed → drafts → bordered confirmation → cancel → positions → root exit",
+    "feed → drafts → borderless confirmation → cancel → positions → root exit",
     "zero console errors, uncaught exceptions and failed fetches"
   ],
   "account": {
     "endpoint": "https://testnet.binance.vision",
-    "equityUsd": 74431.2766,
+    "equityUsd": 74243.6923,
     "usdt": {
-      "free": "9950.76650000",
-      "locked": "14.69360000"
+      "free": "9965.46010000",
+      "locked": "0.00000000"
     },
     "holdings": [
       {
@@ -61,53 +61,43 @@
         "qty": "1.02",
         "free": "1.02000000",
         "locked": "0.00000000",
-        "mark": "1728.16000000",
-        "valueUsd": 1762.7232
+        "mark": "1722.88000000",
+        "valueUsd": 1757.3376
       },
       {
         "coin": "BTC",
         "qty": "1",
         "free": "1.00000000",
         "locked": "0.00000000",
-        "mark": "61533.85000000",
-        "valueUsd": 61533.85
+        "mark": "61354.17000000",
+        "valueUsd": 61354.17
       },
       {
         "coin": "SOL",
         "qty": "4",
         "free": "4.00000000",
         "locked": "0.00000000",
-        "mark": "72.76000000",
-        "valueUsd": 291.04
+        "mark": "72.52000000",
+        "valueUsd": 290.08
       },
       {
         "coin": "BNB",
         "qty": "1",
         "free": "1.00000000",
         "locked": "0.00000000",
-        "mark": "557.22000000",
-        "valueUsd": 557.22
+        "mark": "555.90000000",
+        "valueUsd": 555.9
       },
       {
         "coin": "XRP",
         "qty": "341",
         "free": "341.00000000",
         "locked": "0.00000000",
-        "mark": "0.94130000",
-        "valueUsd": 320.9833
+        "mark": "0.94060000",
+        "valueUsd": 320.7446
       }
     ],
-    "openOrders": [
-      {
-        "orderId": 11820916,
-        "symbol": "ETHUSDT",
-        "coin": "ETH",
-        "side": "BUY",
-        "qty": "0.01000000",
-        "price": "1469.36000000",
-        "status": "NEW"
-      }
-    ]
+    "openOrders": []
   },
   "nativeExitDialog": {
     "status": "requires_hardware",

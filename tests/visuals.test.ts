@@ -1,39 +1,75 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GRAPH, capBar, sparkline } from '../app/src/gray4';
+import { IMAGE, bitmap4, confirmCard, feedCard, measure, riskScale, shadeAt, sparkline, statusCard, text } from '../app/src/gray4';
+import { actionPage, listPage, splitPage } from '../app/src/hud';
 import { hasNativeBridge, previewGesture } from '../app/src/sandbox';
 import { glassesRow } from '../app/src/glasses-text';
 import { BinanceClient } from '../server/binance';
 
-const shade = (bitmap: Uint8Array, x: number, y: number) =>
-  (bitmap[y * GRAPH.width / 2 + (x >> 1)] >> (x % 2 ? 0 : 4)) & 15;
+const card = (bytes: Uint8Array) => ({ width: IMAGE.width, height: IMAGE.height, bytes });
+const lit = (bytes: Uint8Array, top: number, bottom: number, min = 1) => {
+  let n = 0;
+  for (let y = top; y < bottom; y++) for (let x = 0; x < IMAGE.width; x++) if (shadeAt(card(bytes), x, y) >= min) n++;
+  return n;
+};
 
-test('hourly closes produce a packed 4-bit chart with the latest close on the right', () => {
-  const chart = sparkline([100, 200, 150]);
-  assert.equal(chart.length, GRAPH.width * GRAPH.height / 2);
-  assert.equal(shade(chart, 0, GRAPH.height - 4), 15);
-  assert.equal(shade(chart, Math.round((GRAPH.width - 1) / 2), 2), 15);
-  assert.equal(shade(chart, GRAPH.width - 1, 13), 15);
-  assert.equal(shade(chart, 0, 0), 0);
-  assert.equal(shade(chart, 10, GRAPH.height - 1), 4);
+test('cards fit the SDK image limits and pack two pixels per byte, high nibble first', () => {
+  assert(IMAGE.width <= 288 && IMAGE.height <= 144 && IMAGE.x + IMAGE.width <= 576 && IMAGE.y + IMAGE.height <= 288);
+  const map = bitmap4(4, 1);
+  text(map, '.', 0, 1, 10, 15);
+  assert.equal(map.bytes.length, 2);
+  const one = bitmap4(2, 1);
+  riskScale(one, 0, 500, 0);
+  assert.equal(shadeAt(one, 0, 0) >= 5, true);
+  assert.equal(confirmCard(86.41, 500).length, IMAGE.width * IMAGE.height / 2);
 });
 
-test('flat prices draw a visible level and unavailable prices draw empty pixels', () => {
-  const chart = sparkline(Array(24).fill(150));
-  assert.equal(shade(chart, GRAPH.width - 1, GRAPH.height / 2), 15);
-  for (const prices of [[], [150], [150, NaN], [150, 0]]) assert(sparkline(prices).every(byte => byte === 0));
+test('large numerals are thin anti-aliased strokes with intermediate shades', () => {
+  const bytes = feedCard('ETH', 1728.16, []);
+  const shades = new Set<number>();
+  for (let y = 22; y < 64; y++) for (let x = 0; x < 200; x++) shades.add(shadeAt(card(bytes), x, y));
+  assert(shades.has(15) && shades.size >= 6, `expected anti-aliased ramp, got ${[...shades]}`);
+  assert(lit(bytes, 22, 64, 12) < 200 * 42 * 0.25, 'big price must stay a hairline, not a filled block');
+  assert(measure('$1,728', 40) < IMAGE.width);
 });
 
-test('cap pixels use exact nibble order and clamp exposure to the risk bounds', () => {
-  const fill = 73;
-  const chart = capBar(fill, GRAPH.width);
-  assert.equal(chart[8 * GRAPH.width / 2 + (fill >> 1)], 0xf3);
-  assert.equal(shade(chart, fill - 1, 12), 11);
-  assert.equal(shade(chart, fill, 12), 3);
-  assert.equal(shade(capBar(700, 500), GRAPH.width - 1, 8), 15);
-  for (const values of [[-1, 500], [0, 0], [NaN, 500]]) {
-    assert.equal(shade(capBar(values[0], values[1]), 0, 8), 3);
+test('24h trace ends lit on the right, glows faintly below and ignores unusable closes', () => {
+  const map = bitmap4();
+  sparkline(map, [100, 200, 150], 84, 56);
+  const end = [...Array(IMAGE.height).keys()].find(y => shadeAt(map, IMAGE.width - 3, y) === 15);
+  assert(end !== undefined && end > 84 && end < 140);
+  const haze = [...Array(8).keys()].map(i => shadeAt(map, IMAGE.width - 12 - i, end + 6));
+  assert(haze.some(shade => shade > 0) && haze.every(shade => shade <= 2), `faint haze expected, got ${haze}`);
+  for (const prices of [[], [150], [150, NaN], [150, 0]]) {
+    const empty = bitmap4();
+    sparkline(empty, prices, 84, 56);
+    assert(empty.bytes.every(byte => byte === 0));
   }
+});
+
+test('risk scale clamps exposure and moves the needle with notional', () => {
+  const at = (notional: number, cap: number) => { const map = bitmap4(); return riskScale(map, notional, cap, 100); };
+  assert.equal(at(700, 500), 1);
+  for (const [n, c] of [[-1, 500], [0, 0], [NaN, 500]]) assert.equal(at(n, c), 0);
+  const low = confirmCard(50, 500), high = confirmCard(450, 500);
+  const needle = (bytes: Uint8Array) => [...Array(IMAGE.width).keys()].find(x => shadeAt(card(bytes), x, 101) >= 12)!;
+  assert(needle(low) < IMAGE.width * 0.15 && needle(high) > IMAGE.width * 0.85);
+  assert(lit(statusCard('ORDER #1', 'FILLED', 'ETH 0.01'), 20, 64, 15) > 0);
+});
+
+test('pages keep one capture container, no borders and text inside the lens', () => {
+  const image = { key: 'k', draw: () => new Uint8Array() };
+  for (const page of [splitPage('feed', 'Feed', 'x'.repeat(200), 'y', 'z', image), listPage('drafts', 'Drafts', ['a', 'b', 'c'], 1, 'z'),
+    actionPage('positions', 'Balances', 'ETH 1', ['Sell 50% ETH', 'Sell all'], 1, 'z', image)]) {
+    assert.equal(page.slots.filter(slot => slot.capture).length, 1);
+    for (const slot of page.slots) {
+      assert(slot.x >= 16 && slot.x + slot.w <= 560 && slot.y + slot.h <= 288);
+      assert(slot.text.split('\n').length * 28 <= slot.h);
+      if (page.image) assert(slot.name === 'head' || slot.name === 'foot' || slot.x + slot.w <= IMAGE.x);
+    }
+  }
+  const list = listPage('drafts', 'Drafts', ['a', 'b', 'c'], 1, 'z');
+  assert.deepEqual(list.slots.filter(s => s.name.startsWith('row')).map(s => s.color), [2, 4, 2]);
 });
 
 test('browser gestures traverse feed, drafts, confirmation and positions', () => {
