@@ -48,7 +48,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#demo-hud').dataset.chart === 'live');
   const underlined = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => getComputedStyle(el).textDecorationLine.includes('underline')).length);
   assert.equal(underlined, 0, 'No underlined text');
-  assert.deepEqual(await hud.evaluate(canvas => [canvas.width, canvas.height, canvas.clientWidth, canvas.clientHeight]), [576, 288, 576, 288]);
+  assert.deepEqual(await hud.evaluate(canvas => [canvas.width, canvas.height, canvas.clientWidth, canvas.clientHeight]), [1152, 576, 576, 288]);
   const [top, bottom, height] = await page.locator('.public-grid').evaluate(grid => {
     const rects = Array.from(grid.children, element => element.getBoundingClientRect());
     return [Math.min(...rects.map(rect => rect.top)), Math.max(...rects.map(rect => rect.bottom)), innerHeight];
@@ -89,7 +89,7 @@ try {
   await assertView(phone, 'confirm');
   const size = await phone.locator('#demo-hud').evaluate(canvas =>
     [canvas.width, canvas.height, canvas.clientWidth, canvas.clientHeight, document.documentElement.scrollWidth, window.innerWidth]);
-  assert.deepEqual(size.slice(0, 2), [576, 288]);
+  assert.deepEqual(size.slice(0, 2), [1152, 576]);
   assert(Math.abs(size[2] - 2 * size[3]) <= 1);
   assert.equal(size[4], size[5]);
   await phone.screenshot({ path: 'artifacts/browser-mobile.png', fullPage: true });

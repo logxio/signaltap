@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-11-23T12:46:04.123Z",
+  "timestamp": "2026-11-23T13:25:09.538Z",
   "artifact": "artifacts/signaltap-0.1.0.ehpk",
-  "bytes": 177912,
+  "bytes": 177983,
   "magic": "EHPK",
-  "sha256": "86eb2b4a92bae291e42b9a7417ea2d4bea06279c10403e632a0506dfbc91b63b",
+  "sha256": "518f48473a49ac4dd5a400df98c9839509ba8a0e2ca7aabe15f4e580ed2173bd",
   "sdk": "0.0.16",
   "apiOrigin": "https://signaltap.yansu.me",
   "sourceManifestMinAppVersion": "2.2.10",

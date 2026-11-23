@@ -47,10 +47,10 @@ main { padding: 0 var(--edge) 64px; }
 .demo-meta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .lens { position: relative; isolation: isolate; }
 .lens canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; mix-blend-mode: screen; }
-.lens .hud-bloom { position: absolute; inset: 0; opacity: .18; filter: blur(4px); pointer-events: none; }
-.lens[data-emission] .hud-bloom { animation: afterglow 220ms var(--ease) both; }
-.lens[data-emission] #demo-hud { animation: persist 220ms var(--ease) both; }
-@keyframes afterglow { from { opacity: .34; } to { opacity: .18; } }
+.lens .hud-bloom { position: absolute; inset: 0; opacity: 0; filter: blur(1.5px); pointer-events: none; }
+.lens[data-emission] .hud-bloom { animation: afterglow 180ms var(--ease) both; }
+.lens[data-emission] #demo-hud { animation: persist 180ms var(--ease) both; }
+@keyframes afterglow { from { opacity: .24; } to { opacity: 0; } }
 @keyframes persist { from { opacity: .72; } to { opacity: 1; } }
 .sign-bar { position: absolute; left: 16px; right: 16px; bottom: 10px; height: 1px; background: var(--emit); transform: scaleX(0); transform-origin: left; opacity: 0; }
 .signing .sign-bar { opacity: 1; transform: scaleX(1); transition: transform 180ms linear; }
