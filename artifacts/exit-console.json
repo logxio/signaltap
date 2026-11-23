@@ -1,0 +1,56 @@
+[
+  {
+    "id": 0,
+    "level": "debug",
+    "message": "[vite] connecting...",
+    "ts": 1795422951924
+  },
+  {
+    "id": 1,
+    "level": "log",
+    "message": "[EvenAppBridge] Bridge initialized",
+    "ts": 1795422951927
+  },
+  {
+    "id": 2,
+    "level": "debug",
+    "message": "[ShadowTimers] setInterval id=2 delay=30000ms queued (queue=2)",
+    "ts": 1795422951934
+  },
+  {
+    "id": 3,
+    "level": "debug",
+    "message": "[vite] connected.",
+    "ts": 1795422951934
+  },
+  {
+    "id": 4,
+    "level": "log",
+    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
+    "ts": 1795422952056
+  },
+  {
+    "id": 5,
+    "level": "info",
+    "message": "signaltap.exit requested mode=1",
+    "ts": 1795422953585
+  },
+  {
+    "id": 6,
+    "level": "log",
+    "message": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":3,\"eventSource\":1},\"sysEvent\":{\"eventType\":3,\"eventSource\":1}}",
+    "ts": 1795422953585
+  },
+  {
+    "id": 7,
+    "level": "log",
+    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
+    "ts": 1795422953585
+  },
+  {
+    "id": 8,
+    "level": "info",
+    "message": "signaltap.exit acknowledged mode=1 accepted=true",
+    "ts": 1795422953586
+  }
+]

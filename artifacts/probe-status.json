@@ -1,0 +1,103 @@
+{
+  "checkedAt": "2026-11-23T08:36:44.698Z",
+  "acceptance": "incomplete",
+  "unitTests": {
+    "passed": 56,
+    "failed": 0
+  },
+  "build": "passed",
+  "package": {
+    "timestamp": "2026-11-23T08:34:30.250Z",
+    "artifact": "artifacts/signaltap-0.1.0.ehpk",
+    "bytes": 43999,
+    "magic": "EHPK",
+    "sha256": "9309a793e83dec818127ec7e11ebcd703cf5119c8836ba03199c03c2129d989b",
+    "sdk": "0.0.16",
+    "sourceManifestMinAppVersion": "2.0.0",
+    "packagedMinAppVersion": "2.2.10",
+    "officialCliAccepted": true,
+    "frontendCredentialScanPassed": true
+  },
+  "initialLiveApi": {
+    "succeededAt": "2026-11-23T08:12:55.990Z",
+    "endpoint": "https://api.hyperliquid-testnet.xyz/info",
+    "marks": [
+      {
+        "coin": "SOL",
+        "mark": 71.882
+      },
+      {
+        "coin": "BTC",
+        "mark": 61189
+      },
+      {
+        "coin": "ETH",
+        "mark": 1719.1
+      },
+      {
+        "coin": "ARB",
+        "mark": 0.11584
+      },
+      {
+        "coin": "HYPE",
+        "mark": 63.019
+      }
+    ],
+    "equity": 0,
+    "wallet": "0xC5aBc5D3E4f23c17C7028C7d5bc747Dd064fBf59"
+  },
+  "screenshots": [
+    {
+      "file": "01_feed.png",
+      "capturedAt": "2026-11-23T08:13:51.434Z",
+      "litRatio": 0.02427541473765432
+    },
+    {
+      "file": "02_drafts.png",
+      "capturedAt": "2026-11-23T08:13:52.258Z",
+      "litRatio": 0.02230420524691358
+    },
+    {
+      "file": "03_confirm_gate.png",
+      "capturedAt": "2026-11-23T08:13:53.080Z",
+      "litRatio": 0.04473500192901234
+    },
+    {
+      "file": "04_positions.png",
+      "capturedAt": "2026-11-23T08:13:53.747Z",
+      "litRatio": 0.021050347222222224
+    }
+  ],
+  "currentSimulator": {
+    "timestamp": "2026-11-23T08:31:33.697Z",
+    "simulator": "http://127.0.0.1:9898",
+    "frames": [
+      {
+        "filename": "00_blocked_feed.png",
+        "brightRatio": 0.03132836612654321
+      }
+    ],
+    "assertions": [
+      "official simulator ping: pong"
+    ],
+    "applicationChecksPassed": false,
+    "failure": "Timed out: live Testnet markets"
+  },
+  "currentConsoleErrors": 0,
+  "remaining": [
+    "Restore live Testnet info access; the latest long probe returned CloudFront HTTP 504.",
+    "Rerun the complete simulator sequence against live Testnet data.",
+    "Verify the native exit confirmation layer on hardware; simulator 0.9.5 clears its framebuffer on shutdown.",
+    "Configure Discord credentials and a transcription endpoint.",
+    "Fund the generated Testnet wallet, then verify actual order and Discord receipts."
+  ],
+  "exitProbe": {
+    "timestamp": "2026-11-23T08:35:59.700Z",
+    "rootDoubleClickAcknowledged": true,
+    "exitMode": 1,
+    "consoleErrors": 0,
+    "nativeDialogVisible": false,
+    "hardwareVerificationRequired": true,
+    "note": "Simulator 0.9.5 acknowledges the mode-1 request and clears its framebuffer; the native glasses dialog is not drawn by this simulator."
+  }
+}

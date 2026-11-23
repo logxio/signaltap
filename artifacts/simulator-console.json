@@ -1,0 +1,32 @@
+[
+  {
+    "id": 0,
+    "level": "debug",
+    "message": "[vite] connecting...",
+    "ts": 1795422692791
+  },
+  {
+    "id": 1,
+    "level": "log",
+    "message": "[EvenAppBridge] Bridge initialized",
+    "ts": 1795422692795
+  },
+  {
+    "id": 2,
+    "level": "debug",
+    "message": "[ShadowTimers] setInterval id=2 delay=30000ms queued (queue=2)",
+    "ts": 1795422692801
+  },
+  {
+    "id": 3,
+    "level": "debug",
+    "message": "[vite] connected.",
+    "ts": 1795422692802
+  },
+  {
+    "id": 4,
+    "level": "log",
+    "message": "[Simulator] Flutter Bridge intercepted: evenAppMessage",
+    "ts": 1795422692925
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "package_id": "io.signaltap.g2",
+  "edition": "202601",
+  "name": "SignalTap",
+  "version": "0.1.0",
+  "min_app_version": "2.0.0",
+  "min_sdk_version": "0.0.14",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "g2-microphone",
+      "desc": "Capture held voice commands for transcription and tap confirmation."
+    },
+    {
+      "name": "network",
+      "desc": "Connect to your SignalTap backend for Discord signals and Hyperliquid Testnet trading.",
+      "whitelist": [
+        "http://localhost:8787",
+        "http://localhost:8788",
+        "http://127.0.0.1:8787",
+        "http://127.0.0.1:8788",
+        "http://localhost:5173"
+      ]
+    }
+  ],
+  "supported_languages": [
+    "en"
+  ]
+}

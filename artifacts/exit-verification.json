@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-11-23T08:35:59.700Z",
+  "rootDoubleClickAcknowledged": true,
+  "exitMode": 1,
+  "consoleErrors": 0,
+  "nativeDialogVisible": false,
+  "hardwareVerificationRequired": true,
+  "note": "Simulator 0.9.5 acknowledges the mode-1 request and clears its framebuffer; the native glasses dialog is not drawn by this simulator."
+}

@@ -1,0 +1,10 @@
+import 'dotenv/config';
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { HyperliquidClient, INFO_URL } from '../server/hyperliquid';
+const client = new HyperliquidClient();
+const markets = await client.refreshMarkets();
+for (const coin of ['ETH', 'BTC', 'SOL', 'HYPE']) assert(markets.some(m => m.coin === coin && m.mark > 0));
+const account = await client.account();
+const report = { timestamp: new Date().toISOString(), endpoint: INFO_URL, markets, account };
+writeFileSync('artifacts/api-live.json', JSON.stringify(report, null, 2)); console.log(JSON.stringify(report, null, 2));

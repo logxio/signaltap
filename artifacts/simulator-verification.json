@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-11-23T08:31:33.697Z",
+  "simulator": "http://127.0.0.1:9898",
+  "frames": [
+    {
+      "filename": "00_blocked_feed.png",
+      "brightRatio": 0.03132836612654321
+    }
+  ],
+  "assertions": [
+    "official simulator ping: pong"
+  ],
+  "applicationChecksPassed": false,
+  "failure": "Timed out: live Testnet markets"
+}

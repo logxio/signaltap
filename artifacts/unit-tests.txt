@@ -1,0 +1,68 @@
+
+> signaltap@0.1.0 test
+> tsx --test tests/*.test.ts
+
+✔ audio-only event never becomes a click; zero-value envelope does (0.276583ms)
+✔ WAV header matches actual PCM bytes and 16kHz s16le mono (0.100541ms)
+✔ WAV rejects empty, partial samples and excessive capture (0.096209ms)
+✔ parse long 0.1 eth 3x and reply alex i'm in (0.868125ms)
+✔ parse short 0.01 btc 2x (0.182334ms)
+✔ parse close 50% eth (0.043084ms)
+✔ parse reply watching 3200 (0.083709ms)
+✔ parse Flatten All (0.038ms)
+✔ parse BUY 2 SOL (0.040792ms)
+✔ parse long 1 hype 2x and reply "In" (0.040792ms)
+✔ parse reply to alex Watching (0.02875ms)
+✔ reject  (0.090625ms)
+✔ reject buy everything (0.063542ms)
+✔ reject long 0 ETH 2x (0.043792ms)
+✔ reject long 0.1 DOGE 2x (0.027792ms)
+✔ reject close 101% eth (0.136834ms)
+✔ reject close 0% btc (0.072917ms)
+✔ reject reply (0.050458ms)
+✔ reject long 0.1 eth 2x immediately (0.050583ms)
+✔ reject short -1 btc 2x (0.042625ms)
+✔ reject long Infinity eth 3x (0.046584ms)
+✔ reject long 1 ETH 2x and short 1 BTC 2x (0.114792ms)
+✔ context close and contextual drafts (0.669792ms)
+✔ draft replies carry a signal target and obey tightened leverage (0.223917ms)
+✔ price 1234.56 / 3 (0.405084ms)
+✔ price 123456 / 5 (0.088291ms)
+✔ price 0.0012345 / 0 (0.0405ms)
+✔ price 0.012345 / 1 (0.033083ms)
+✔ price 1723.123 / 4 (0.036ms)
+✔ price 61243.5 / 5 (0.025583ms)
+✔ size 0.100009 / 4 (0.09025ms)
+✔ size 1.001999 / 3 (0.053375ms)
+✔ size 100 / 1 (0.037666ms)
+✔ size 0.00001999 / 5 (0.059541ms)
+✔ size 3.4 / 0 (0.034083ms)
+✔ size 0.3 / 1 (0.026125ms)
+✔ numeric failures (0.1175ms)
+✔ price property over representative physical scales (0.133792ms)
+✔ large reductions preserve exact lot totals and the per-order cap (0.113916ms)
+✔ reduction rejects a cap below one lot or excessive order count (0.043542ms)
+✔ physical confirmation and exactly once token (0.6505ms)
+✔ expiry boundary is 120 seconds (0.267292ms)
+✔ reject notional (0.090541ms)
+✔ reject slippage (0.043541ms)
+✔ reject leverage (0.04225ms)
+✔ reject nonInteger (0.030291ms)
+✔ reject symbol (0.034708ms)
+✔ reject zero (0.036542ms)
+✔ reject nan (0.039417ms)
+✔ reject infinity (0.081208ms)
+✔ changed limits invalidate existing drafts (0.103583ms)
+✔ defensive clone prevents draft mutation bypass (0.571875ms)
+✔ position actions must be reduce-only (0.059167ms)
+✔ reply needs physical confirmation too (0.070375ms)
+✔ hard configuration bounds (0.068667ms)
+✔ cancelled tokens cannot execute (0.06475ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 56
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.570709

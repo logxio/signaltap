@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-11-23T08:12:55.990Z",
+  "endpoint": "https://api.hyperliquid-testnet.xyz/info",
+  "markets": [
+    {
+      "coin": "SOL",
+      "asset": 0,
+      "mark": 71.882,
+      "mid": 71.8855,
+      "szDecimals": 2,
+      "maxLeverage": 10,
+      "onlyIsolated": false
+    },
+    {
+      "coin": "BTC",
+      "asset": 3,
+      "mark": 61189,
+      "mid": 61178,
+      "szDecimals": 5,
+      "maxLeverage": 40,
+      "onlyIsolated": false
+    },
+    {
+      "coin": "ETH",
+      "asset": 4,
+      "mark": 1719.1,
+      "mid": 1718.65,
+      "szDecimals": 4,
+      "maxLeverage": 25,
+      "onlyIsolated": false
+    },
+    {
+      "coin": "ARB",
+      "asset": 13,
+      "mark": 0.11584,
+      "mid": 0.11547,
+      "szDecimals": 1,
+      "maxLeverage": 10,
+      "onlyIsolated": false
+    },
+    {
+      "coin": "HYPE",
+      "asset": 135,
+      "mark": 63.019,
+      "mid": 63.019,
+      "szDecimals": 2,
+      "maxLeverage": 10,
+      "onlyIsolated": true
+    }
+  ],
+  "account": {
+    "status": "connected",
+    "address": "0xC5aBc5D3E4f23c17C7028C7d5bc747Dd064fBf59",
+    "equity": 0,
+    "positions": [],
+    "openOrders": []
+  }
+}
