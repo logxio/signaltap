@@ -59,6 +59,32 @@ test('ledger coalesces exchange reads and retains audited receipts across upstre
   assert.equal(calls, 2 * SPOT_SYMBOLS.length);
 });
 
+test('an audited cancellation invalidates cached and in-flight open orders', async () => {
+  let audited: ReturnType<ReceiptArchive['list']> = [];
+  let inFlight: Promise<HistoricalOrder[]> | undefined;
+  const get = ledgerReader({ allOrders: async symbol => {
+    if (symbol !== order.symbol) return [];
+    const snapshot = inFlight;
+    inFlight = undefined;
+    if (snapshot) return snapshot;
+    if (audited.length) throw new Error('ETH history temporarily unavailable');
+    return [order];
+  } }, async () => audited);
+  assert.equal((await get()).orders[0].status, 'NEW');
+  let resolveOldSnapshot!: (orders: HistoricalOrder[]) => void;
+  inFlight = new Promise(resolve => { resolveOldSnapshot = resolve; });
+  get.invalidate([order.symbol]);
+  const publicRead = get();
+  audited = localArchive().list();
+  get.invalidate([order.symbol]);
+  resolveOldSnapshot([order]);
+  const { orders: [canceled], status } = await publicRead;
+  assert.equal(status, 'partial');
+  assert.equal(canceled.status, 'CANCELED');
+  assert.equal(canceled.time, order.time);
+  assert.equal(canceled.receiptRef, audited[0].receiptRef);
+});
+
 test('allOrders signs only whitelisted server-side queries', async t => {
   const sent: { url: URL; options: RequestInit }[] = [];
   t.mock.method(globalThis, 'fetch', async (raw: string, options: RequestInit) => {

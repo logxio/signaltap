@@ -12,6 +12,7 @@
     "verify:api": "tsx scripts/verify-api.ts",
     "verify:browser": "node scripts/verify-browser.mjs",
     "verify:simulator": "node scripts/verify_simulator.mjs",
+    "verify:live": "tsx scripts/verify-live.ts",
     "pack": "npm run build && node scripts/pack.mjs",
     "verify:flow": "tsx scripts/verify-flow.ts"
   },

@@ -19,6 +19,7 @@
       "name": "network",
       "desc": "Connect to your SignalTap backend for Telegram signals and Binance Spot Testnet trading.",
       "whitelist": [
+        "https://signaltap.yansu.me",
         "http://localhost:8787",
         "http://localhost:8788",
         "http://127.0.0.1:8787",

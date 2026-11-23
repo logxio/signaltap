@@ -13,7 +13,7 @@ import { TelegramAdapter } from './telegram';
 import { telegramWebAppUser } from './mini-app';
 import { Execution } from './execution';
 import { transcribe, voiceProviderKind, voiceStatus } from './voice';
-import type { AccountState, Signal } from './types';
+import type { AccountState, Receipt, Signal } from './types';
 
 const port = Number(process.env.PORT || 8787);
 const publicDemo = process.env.PUBLIC_DEMO === '1';
@@ -69,7 +69,13 @@ function audit(event: string, data: unknown) {
   logs.push(row);
   if (logs.length > 2000) logs.shift();
   appendFileSync(auditPath, JSON.stringify(row) + '\n');
-  void archiveReady.then(() => archive.read(row));
+  void archiveReady.then(() => {
+    archive.read(row);
+    if (event === 'execution.receipt') {
+      const orders = (data as Receipt).orders.filter(order => order.orderId !== undefined && !order.error);
+      ledger.invalidate(orders.map(order => order.symbol));
+    }
+  });
   publish('audit', row);
 }
 function acceptSignal(signal: Signal) {
@@ -143,13 +149,14 @@ function sessionFor(req: express.Request, scope: 'companion' | 'mini' = 'compani
 }
 function localCompanion(req: express.Request) {
   return localOrigins.has(`http://${req.headers.host}`) &&
-    (!req.headers.origin || localOrigins.has(req.headers.origin)) && req.headers['sec-fetch-site'] !== 'cross-site';
+    !req.headers['cf-connecting-ip'] && (!req.headers.origin || localOrigins.has(req.headers.origin)) &&
+    req.headers['sec-fetch-site'] !== 'cross-site';
 }
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', network: 'testnet', exchange: 'binance-spot' }));
 app.get('/api/state', (req, res) => {
   const local = localCompanion(req);
   if (!local && !sessionFor(req)) { res.status(401).json({ error: 'Pair the companion to read account state.' }); return; }
-  res.json(state(local));
+  res.set('Cache-Control', 'no-store').json(state(local));
 });
 const pairAttempts = new Map<string, { count: number; expires: number }>();
 function pair(req: express.Request, res: express.Response, scope: 'companion' | 'mini') {

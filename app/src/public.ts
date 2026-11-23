@@ -23,9 +23,9 @@ export function mountPublic(onLedgerPage: boolean) {
   root.hidden = false;
   root.classList.toggle('ledger-page', onLedgerPage);
   $('demo-main').hidden = onLedgerPage;
-  $('public-title').textContent = onLedgerPage ? 'Binance Spot Testnet ledger' : 'Try SignalTap';
+  $('public-title').hidden = !onLedgerPage;
   $('ledger-title').hidden = onLedgerPage;
-  for (const link of root.querySelectorAll<HTMLAnchorElement>('.switch a')) {
+  for (const link of root.querySelectorAll<HTMLAnchorElement>('.public-nav [data-page]')) {
     const current = (link.dataset.page === 'ledger') === onLedgerPage;
     if (current) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   }

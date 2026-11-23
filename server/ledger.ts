@@ -101,20 +101,27 @@ export function ledgerReader(binance: Pick<BinanceClient, 'allOrders'>, archive:
   let refreshAt = 0;
   let asOf: number | null = null;
   let liveCount = 0;
+  let revision = 0;
   let pending: Promise<void> | undefined;
 
   async function refresh() {
+    const startedRevision = revision;
     const results = await Promise.allSettled(SPOT_SYMBOLS.map(async symbol => {
       const orders = (await binance.allOrders(symbol)).flatMap(order => exchangeOrder(order, symbol) ?? []);
-      exchange.set(symbol, orders);
+      return { symbol, orders };
     }));
+    // A write can complete while an older allOrders snapshot is in flight.
+    if (startedRevision !== revision) return;
+    for (const result of results) {
+      if (result.status === 'fulfilled') exchange.set(result.value.symbol, result.value.orders);
+    }
     liveCount = results.filter(result => result.status === 'fulfilled').length;
     if (liveCount > 0) asOf = now();
     refreshAt = now() + (liveCount ? 20_000 : 10_000);
   }
 
-  return async (): Promise<PublicLedger> => {
-    if (now() >= refreshAt) {
+  const read = async (): Promise<PublicLedger> => {
+    while (now() >= refreshAt) {
       pending ??= refresh().finally(() => { pending = undefined; });
       await pending;
     }
@@ -134,6 +141,14 @@ export function ledgerReader(binance: Pick<BinanceClient, 'allOrders'>, archive:
       orders: [...merged.values()].sort((a, b) => b.time - a.time || b.orderId - a.orderId).slice(0, 100),
     };
   };
+  return Object.assign(read, {
+    invalidate(symbols: string[]) {
+      if (symbols.length === 0) return;
+      for (const symbol of symbols) exchange.delete(symbol);
+      refreshAt = 0;
+      revision++;
+    },
+  });
 }
 
 export function publicRateLimit(now = Date.now, limit = 30, period = 60_000) {

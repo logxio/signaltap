@@ -18,6 +18,9 @@ assert.equal(manifest.permissions?.length, 2);
 let env = {};
 try { env = parse(readFileSync('.env')); }
 catch (error) { if (error.code !== 'ENOENT') throw error; }
+const apiUrl = process.env.VITE_API_URL ?? env.VITE_API_URL;
+const apiOrigin = apiUrl && new URL(apiUrl).origin;
+if (apiOrigin) assert(manifest.permissions.find(permission => permission.name === 'network')?.whitelist.includes(apiOrigin));
 const credentials = Object.entries({ ...env, ...process.env }).filter(([name, value]) =>
   /(?:_TOKEN|_API_KEY|_API_SECRET|_PRIVATE_KEY|^TELEGRAM_(?:CHAT_ID|OPERATOR_ID))$/.test(name) && value.length > 8);
 function scan(bytes, label) {
@@ -27,14 +30,18 @@ function scan(bytes, label) {
   assert(!/\b(?:hyperliquid|hypercore|hyperevm|viem|HL_PRIVATE_KEY|HL_ACCOUNT_ADDRESS)\b/i.test(text), `${label} contains a retired integration`);
 }
 scan(manifestBytes, manifestPath);
+let apiOriginBundled = false;
 for (const file of readdirSync('dist', { recursive: true, withFileTypes: true })) {
   assert(file.isFile() || file.isDirectory(), 'Unexpected package input type.');
   assert(!file.name.startsWith('.'), 'Unexpected hidden package input.');
   if (file.isFile()) {
     const path = join(file.parentPath, file.name);
-    scan(readFileSync(path), path);
+    const bytes = readFileSync(path);
+    scan(bytes, path);
+    if (apiOrigin && file.name.endsWith('.js') && bytes.includes(apiOrigin)) apiOriginBundled = true;
   }
 }
+if (apiOrigin) assert(apiOriginBundled, 'The configured backend origin is missing from the built app.');
 
 const result = JSON.parse(execFileSync(process.execPath, [
   'node_modules/@evenrealities/evenhub-cli/main.js', 'pack', manifestPath, 'dist', '-o', output, '--sdk-ver', '0.0.16', '--json',
@@ -48,6 +55,7 @@ assert(bytes.length > 1000);
 scan(bytes, output);
 const report = { timestamp: new Date().toISOString(), artifact: output, bytes: bytes.length, magic: 'EHPK',
   sha256: createHash('sha256').update(bytes).digest('hex'), sdk: '0.0.16',
+  ...(apiOrigin && { apiOrigin }),
   sourceManifestMinAppVersion: manifest.min_app_version, packagedMinAppVersion: result.min_app_version,
   officialCliAccepted: true, frontendCredentialScanPassed: true, retiredIntegrationScanPassed: true };
 writeFileSync('artifacts/package-verification.json', JSON.stringify(report, null, 2) + '\n');

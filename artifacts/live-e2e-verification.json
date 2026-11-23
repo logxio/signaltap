@@ -1,0 +1,7 @@
+{
+  "startedAt": "2026-11-23T12:27:07.085Z",
+  "exchange": "https://testnet.binance.vision",
+  "ledger": "https://signaltap.yansu.me/api/public/ledger",
+  "status": "awaiting_signal",
+  "finishedAt": "2026-11-23T12:37:07.640Z"
+}

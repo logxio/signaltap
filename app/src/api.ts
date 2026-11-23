@@ -5,7 +5,8 @@ export interface State {
   signal: Signal | null; drafts: string[];
 }
 export type { Draft, Receipt };
-export const apiBase = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : 'http://localhost:8787')).replace(/\/$/, '');
+const configuredBase = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : 'http://localhost:8787')).replace(/\/$/, '');
+export const apiBase = configuredBase === location.origin ? '' : configuredBase;
 let token = '';
 export function resumeSession() { token = sessionStorage.getItem('signaltap-session') || ''; }
 const auth = () => token ? { Authorization: `Bearer ${token}` } : undefined;

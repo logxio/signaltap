@@ -24,11 +24,14 @@ main { max-width: calc(var(--page) + 64px); margin: 0 auto; padding: 0 32px 64px
 /* top bar */
 .public-top, .top { height: 80px; display: flex; align-items: center; justify-content: space-between; }
 .public-brand, .brand { font-size: 20px; font-weight: 650; letter-spacing: -.03em; }
-.switch { display: flex; padding: 3px; gap: 2px; background: var(--mist); border-radius: 999px; }
-.switch a { padding: 7px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--slate); transition: background .12s var(--ease), color .12s var(--ease); }
-.switch a:hover { color: var(--ink); }
-.switch a[aria-current="page"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(20, 22, 21, .08); }
-.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--mist); font-size: 13px; font-weight: 500; color: var(--slate); }
+.public-nav { display: flex; align-items: center; gap: 16px; }
+.public-nav a { padding: 8px 4px; font-size: 14px; font-weight: 500; color: var(--slate); transition: background .12s var(--ease), color .12s var(--ease), transform .12s var(--ease); }
+.public-nav a:hover, .public-nav a[aria-current="page"] { color: var(--ink); }
+.public-nav a[aria-current="page"] { font-weight: 650; }
+.public-nav .telegram-link { padding: 8px 13px; border-radius: 12px; background: var(--mist); color: var(--ink); text-decoration: none; }
+.public-nav .telegram-link:hover { background: var(--paper); }
+.telegram-link:active { transform: translateY(1px); }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; background: var(--mist); font-size: 13px; font-weight: 500; color: var(--slate); }
 .pill i { width: 6px; height: 6px; border-radius: 50%; background: #B5B8B6; }
 .pill:has([data-live="true"]) i { background: var(--jade); box-shadow: 0 0 0 3px var(--jade-wash); }
 .pill:has([data-live="true"]) { color: var(--jade-ink); }
@@ -36,7 +39,11 @@ main { max-width: calc(var(--page) + 64px); margin: 0 auto; padding: 0 32px 64px
 #public-title { font-size: 44px; line-height: 1.05; letter-spacing: -.04em; margin: 32px 0 32px; }
 .public-grid { display: grid; grid-template-columns: repeat(12, var(--col)); gap: var(--gap); align-items: start; }
 #demo-main { grid-column: span 7; }
-.public-ledger { grid-column: span 5; padding: 24px; min-height: 100%; }
+.public-ledger { grid-column: span 5; padding: 24px; align-self: stretch; }
+
+@media (min-width: 1096px) {
+  #public:not(.ledger-page) .public-grid { min-height: calc(100svh - 144px); align-content: center; }
+}
 
 /* device: meta row, lens, control bar share one 576px measure */
 .device { background: var(--paper); border-radius: 20px; padding: 8px; }
@@ -75,7 +82,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 #ledger-freshness { margin-left: auto; font-size: 13px; color: var(--slate); }
 #public:not(.ledger-page) #ledger-freshness { display: none; }
 .ledger-scroll { overflow-x: auto; margin: 0 -12px; }
-#ledger-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; white-space: nowrap; text-align: left; }
+#ledger-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; white-space: nowrap; text-align: left; }
 #ledger-table th, #ledger-table td { padding: 12px; font-weight: 400; }
 #ledger-table thead th { font-size: 12px; font-weight: 500; color: var(--slate); padding-top: 0; }
 #ledger-table tbody tr:nth-child(odd) > * { background: var(--wash); }
@@ -134,6 +141,9 @@ textarea { resize: vertical; }
 @media (max-width: 560px) {
   main { padding: 0 16px 40px; }
   .public-top, .top { height: 64px; }
+  .public-nav { gap: 7px; }
+  .public-nav a { font-size: 13px; }
+  .public-nav .telegram-link { padding-inline: 8px; }
   #public-title { font-size: 32px; margin: 12px 0 20px; }
   .device { padding: 6px; border-radius: 18px; }
   .lens { border-radius: 12px; }
@@ -145,4 +155,9 @@ textarea { resize: vertical; }
   #ledger-table th, #ledger-table td { padding: 10px 8px; }
   .tape { grid-template-columns: repeat(3, 1fr); row-gap: 16px; }
   .tape strong { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-nav a, .controls button, .signing .sign-bar { transition: none; }
+  #ledger-table tr.arrive > * { animation: none; }
 }

@@ -64,12 +64,25 @@ Use the returned bearer token with these routes.
 
 ## Public demo and ledger
 
+[Open SignalTap](https://signaltap.yansu.me/) · [Binance Spot Testnet ledger](https://signaltap.yansu.me/ledger) · [Ledger API](https://signaltap.yansu.me/api/public/ledger)
+
+The public ledger merges signed Binance Spot Testnet order history with opaque local receipt references. The browser demo reads only public prices and ledger rows. [Verified ledger snapshot](artifacts/public-ledger.json)
+
+These commands serve the built frontend and companion API on port `8788`.
+
+```sh
+VITE_API_URL=https://signaltap.yansu.me npm run pack
+PORT=8788 NODE_ENV=production TELEGRAM_PUBLIC_URL=https://signaltap.yansu.me node --import tsx server/index.ts
+```
+
+The production backend listens on loopback. The `signaltap` Cloudflare Tunnel forwards the public hostname to port `8788`. On macOS, the `io.signaltap.g2.backend` and `io.signaltap.g2.tunnel` LaunchAgents keep the processes running after login. Local tunnel configuration and service logs live in the ignored `.signaltap/` directory.
+
+Use these commands to start a local public-only instance.
+
 ```sh
 npm run build
 PUBLIC_DEMO=1 node --import tsx server/index.ts
 ```
-
-Serve this process behind HTTPS. It serves the browser demo, `/ledger` and public hourly prices. The ledger merges signed Binance Spot Testnet order history with opaque local receipt references. [Verified ledger snapshot](artifacts/public-ledger.json)
 
 ## Offline voice
 
@@ -94,6 +107,8 @@ npm run verify:browser
 ```
 
 `verify:flow` buys 0.01 ETH at market, places a 0.01 ETH limit order, cancels it, and checks the message IDs and keyboards returned by the Telegram Bot API. Start with no open ETH orders. Set `WAIT_TELEGRAM_SIGNAL_MS` to attach receipts to an incoming `buy 0.01 ETH` signal. Set `WAIT_TELEGRAM_CANCEL_MS` to give the operator time to test **Cancel Order** in Telegram. [Live verification](artifacts/flow-verification.json)
+
+`PORT=8788 npm run verify:live -- '<limit buy command>'` verifies one group-originated 0.01 ETH limit buy against the running backend. Send the exact command as `/signal@your_bot <limit buy command>` in the configured group, using a resting price within Binance's current filters. The verifier submits the companion confirmation API request, then waits for the operator to tap **Cancel Order** on the reply. It checks the Binance cancellation, original Telegram message edit, and live public ledger.
 
 With `npm run dev` running, start a fresh simulator session and run the verifier in a second terminal.
 

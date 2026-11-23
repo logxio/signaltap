@@ -2,6 +2,7 @@ node_modules/
 dist/
 .ai/
 .models/
+.signaltap/
 .env
 .env.*
 !.env.example
