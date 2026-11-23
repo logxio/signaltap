@@ -16,7 +16,7 @@ const orderTime = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle
 const shortTime = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' });
 const usd = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const amount = (value: string) => Number(value).toLocaleString('en-US', { maximumFractionDigits: 8 });
-const SIGN_MS = 180, PRESS_MS = 120, ARRIVE_MS = 1200;
+const SIGN_MS = 180, PRESS_MS = 80, ARRIVE_MS = 1200;
 
 export function mountPublic(onLedgerPage: boolean) {
   const root = $('public');
@@ -33,9 +33,12 @@ export function mountPublic(onLedgerPage: boolean) {
   let journal: PublicLedger | undefined, history: PriceHistory | undefined;
   let loading = true, connected = false, active = true, signing = false;
   let poll: number | undefined, hold: number | undefined;
-  const seen = new Set<number>();
+  const seen = new Set<string>();
   const arriving = new Set<number>();
   const lcd = $('demo-hud') as HTMLCanvasElement;
+  const bloom = root.querySelector<HTMLCanvasElement>('.hud-bloom');
+  const lens = lcd.parentElement!;
+  lens.addEventListener('animationend', () => delete lens.dataset.emission);
 
   function demoPage(): Page {
     const filled = journal?.orders.find(order => order.status === 'FILLED');
@@ -67,11 +70,15 @@ export function mountPublic(onLedgerPage: boolean) {
   function renderHud() {
     if (onLedgerPage) return;
     const page = demoPage();
+    if (lcd.dataset.view && lcd.dataset.view !== view) {
+      delete lens.dataset.emission;
+      requestAnimationFrame(() => { lens.dataset.emission = ''; });
+    }
     lcd.dataset.view = view;
     lcd.dataset.chart = history?.closes.length ? history.status : 'pending';
     lcd.setAttribute('aria-label', page.slots.map(slot => slot.text.replace(/\n/g, '. ')).filter(Boolean).join('. '));
     $('demo-view').textContent = page.slots[0].text;
-    paintPage(lcd, page);
+    paintPage(lcd, page, bloom);
   }
 
   function renderLedger() {
@@ -93,6 +100,7 @@ export function mountPublic(onLedgerPage: boolean) {
         if (i === 6) cell.dataset.status = order.status;
         if ([1, 2, 3, 5, 8].includes(i)) cell.classList.add('ledger-detail');
         if ([0, 4, 5, 7].includes(i)) cell.classList.add('num');
+        if (i === 8) cell.classList.add('receipt');
         cell.textContent = value;
         row.append(cell);
       }
@@ -110,8 +118,9 @@ export function mountPublic(onLedgerPage: boolean) {
   async function refresh() {
     await Promise.all([
       readLedger().then(result => {
-        const fresh = seen.size ? result.orders.filter(order => !seen.has(order.orderId)).map(order => order.orderId) : [];
-        for (const order of result.orders) seen.add(order.orderId);
+        const key = (order: PublicLedger['orders'][number]) => `${order.orderId}:${order.status}`;
+        const fresh = seen.size ? result.orders.filter(order => !seen.has(key(order))).map(order => order.orderId) : [];
+        for (const order of result.orders) seen.add(key(order));
         journal = result; connected = true;
         if (fresh.length) arrive(fresh);
       }, () => { connected = false; })

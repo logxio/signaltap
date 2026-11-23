@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#F5F4F0"><title>SignalTap</title><link rel="icon" href="data:,"></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101715"><title>SignalTap</title><link rel="icon" href="data:,"></head>
 <body><main id="companion" hidden>
-<header class="top"><span class="brand">SignalTap</span><span id="bridge-status" class="pill">Companion</span></header>
+<header class="top"><span class="brand">SignalTap</span><span id="bridge-status">Companion</span></header>
 <div id="market-tape" class="tape"></div>
 <section class="workspace">
   <div class="focus">
@@ -32,7 +32,7 @@
   <header class="public-top">
     <a class="public-brand" href="./">SignalTap</a>
     <nav class="public-nav" aria-label="Pages">
-      <a data-page="demo" href="./">Demo</a><a data-page="ledger" href="./ledger">Ledger</a>
+      <a data-page="ledger" href="./ledger">Ledger</a>
       <a class="telegram-link" href="https://t.me/signaltap_g2_bot">@signaltap_g2_bot</a>
     </nav>
   </header>
@@ -41,17 +41,18 @@
     <section id="demo-main" aria-label="G2 optical preview">
       <div id="demo-device" class="device">
         <div class="demo-meta"><span id="demo-view" aria-live="polite">Feed</span><span>G2 · 576×288</span></div>
-        <div class="lens"><canvas id="demo-hud" role="img" width="576" height="288"></canvas><i class="sign-bar"></i></div>
+        <div class="lens"><canvas class="hud-bloom" width="576" height="288" aria-hidden="true"></canvas><canvas id="demo-hud" role="img" width="576" height="288"></canvas><i class="sign-bar"></i></div>
         <nav class="controls" aria-label="Glasses temple and R1 gestures">
-          <span class="wheel"><button data-gesture="up" aria-label="Swipe up"><svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg></button><button data-gesture="down" aria-label="Swipe down"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button></span>
-          <button class="key primary" data-gesture="click">Tap</button>
-          <button class="key" id="demo-voice"><svg viewBox="0 0 16 16"><path d="M8 2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-4 0v-3a2 2 0 0 1 2-2zM4.5 7.5a3.5 3.5 0 0 0 7 0M8 11v2.5"/></svg>Hold voice</button>
-          <button class="key icon" data-gesture="double_click" aria-label="Double tap to exit"><svg viewBox="0 0 16 16"><path d="M5.2 4.6a5 5 0 1 0 5.6 0M8 2.5v5"/></svg></button>
+          <button data-gesture="up" aria-label="Swipe up"><svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg></button>
+          <button data-gesture="down" aria-label="Swipe down"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
+          <button class="primary" data-gesture="click">Tap</button>
+          <button id="demo-voice"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Hold voice</button>
+          <button data-gesture="double_click" aria-label="Double tap to exit"><svg viewBox="0 0 16 16"><path d="M5.2 4.6a5 5 0 1 0 5.6 0M8 2.5v5"/></svg></button>
         </nav>
       </div>
     </section>
-    <section class="public-ledger card" aria-label="Exchange ledger">
-      <div class="ledger-head"><h2 id="ledger-title">Binance Spot Testnet</h2><span class="pill"><i></i><span id="public-status" role="status">Connecting</span></span><span id="ledger-freshness"></span></div>
+    <section class="public-ledger" aria-label="Exchange ledger">
+      <div class="ledger-head"><h2 id="ledger-title">Binance Spot Testnet</h2><span class="live"><i></i><span id="public-status" role="status">Connecting</span></span><span id="ledger-freshness"></span></div>
       <p id="ledger-empty" hidden>No receipts yet.</p>
       <div class="ledger-scroll" tabindex="0" aria-label="Exchange orders">
         <table id="ledger-table" hidden>

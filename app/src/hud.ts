@@ -1,5 +1,5 @@
 import { glassesRow } from './glasses-text';
-import { IMAGE, paintBytes } from './gray4';
+import { EMIT, IMAGE, paintBytes } from './gray4';
 
 // One page model drives the G2 containers, the companion preview and the browser sandbox.
 // Brightness ladder: 1 hints, 2 secondary, 4 the single focus. No borders, no rules.
@@ -43,19 +43,18 @@ export function imageBytes(image: NonNullable<Page['image']>) {
   return drawn.bytes;
 }
 
-/** Browser rendering of a page on a 576x288 canvas with a soft waveguide bloom. */
-export function paintPage(canvas: HTMLCanvasElement, page: Page) {
+/** Browser rendering of a page on a 576x288 canvas: the sharp emitted frame, optionally mirrored into a bloom layer. */
+export function paintPage(canvas: HTMLCanvasElement, page: Page, bloom?: HTMLCanvasElement | null) {
   const context = canvas.getContext('2d');
   if (!context) return;
   context.clearRect(0, 0, canvas.width, canvas.height);
-  context.shadowColor = 'rgba(92, 224, 138, 0.35)';
-  context.shadowBlur = 5;
   if (page.image) paintBytes(context, imageBytes(page.image), IMAGE.x, IMAGE.y);
   context.font = '400 18px Inter, -apple-system, "Helvetica Neue", Arial, sans-serif';
   context.textBaseline = 'alphabetic';
   for (const slot of page.slots) {
-    context.fillStyle = `rgba(92, 224, 138, ${ALPHA[slot.color]})`;
+    context.fillStyle = `rgba(${EMIT.join(', ')}, ${ALPHA[slot.color]})`;
     slot.text.split('\n').forEach((line, i) => context.fillText(line, slot.x, slot.y + 20 + i * ROW, slot.w));
   }
-  context.shadowBlur = 0;
+  const glow = bloom?.getContext('2d');
+  if (glow) { glow.clearRect(0, 0, bloom!.width, bloom!.height); glow.drawImage(canvas, 0, 0); }
 }

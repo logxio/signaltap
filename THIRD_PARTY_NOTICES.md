@@ -8,6 +8,7 @@ SignalTap uses these open-source packages. Their licenses remain available in th
 | Even Hub ASR template | MIT | https://github.com/even-realities/evenhub-templates |
 | Express | MIT | https://github.com/expressjs/express |
 | Vite | MIT | https://github.com/vitejs/vite |
+| IBM Plex Sans, IBM Plex Mono (via Fontsource) | SIL OFL 1.1 | https://github.com/IBM/plex |
 
 The envelope-aware click event fallback and capture lifecycle follow the official ASR example. Copyright (c) 2026 David Yu / Even Realities. The original MIT license permits use, modification and redistribution with its copyright and permission notice retained:
 

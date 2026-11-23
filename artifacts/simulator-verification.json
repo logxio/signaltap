@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-23T12:37:42.430Z",
+  "timestamp": "2026-11-23T12:45:52.481Z",
   "simulator": "http://127.0.0.1:9898",
   "version": "0.9.5",
   "frames": [
@@ -7,29 +7,29 @@
       "filename": "01_feed.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.04545838155864197,
-      "sha256": "1d2bed4e69fca181bb4475dccfc16d99c002cea1d31ee0197197468eb770f58f"
+      "brightRatio": 0.04519917052469136,
+      "sha256": "86aaf376536808806a4b6245aaf3595d102d6befa3060f0f60ec3f69aee7c1c8"
     },
     {
       "filename": "02_drafts.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.012888213734567902,
-      "sha256": "300aa7bc9b9c0e762a9fd861e79b420692314a4abedfc69657cd902a15260a8b"
+      "brightRatio": 0.012978636188271605,
+      "sha256": "1d584c598c084f4c4ba9b1e7e7ee343f8e69ba9a4da9c501e5dfeb31d8a5d146"
     },
     {
       "filename": "03_confirm_gate.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.02947169174382716,
-      "sha256": "03e92c60f46dd3506737a3e824059b87c8a0f37435af1801085ea35fbed3aa03"
+      "brightRatio": 0.029815297067901234,
+      "sha256": "cd7d949d4ab3550bfa05999af1afecf1cb72baf94cb07b556ae93bcf26e6a360"
     },
     {
       "filename": "04_positions.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.04117235725308642,
-      "sha256": "3ec52256b4722509fbd8d65d79b18e8a64c6eb633194cd0d8a802e87f316fd3d"
+      "brightRatio": 0.03984013310185185,
+      "sha256": "72125d339cc5a68f121646b54bed651671c58c37d216ad374ac462c7f826e4e7"
     },
     {
       "filename": "05_exit_request.png",
@@ -41,16 +41,16 @@
   ],
   "assertions": [
     "official simulator ping: pong",
-    "24h trace: 9 shades, 563 bright pixels; large numeral: 9 shades, 1269 bright pixels",
+    "24h trace: 9 shades, 566 bright pixels; large numeral: 9 shades, 1181 bright pixels",
     "borderless confirmation: 0 lit pixels on frame rows",
-    "hairline risk scale: 7 shades, 114 bright pixels; large numeral: 9 shades, 1047 bright pixels",
+    "hairline risk scale: 8 shades, 130 bright pixels; large numeral: 9 shades, 1047 bright pixels",
     "root double-click: official SDK shutDownPageContainer(1) acknowledged true",
     "feed → drafts → borderless confirmation → cancel → positions → root exit",
     "zero console errors, uncaught exceptions and failed fetches"
   ],
   "account": {
     "endpoint": "https://testnet.binance.vision",
-    "equityUsd": 74255.1969,
+    "equityUsd": 74143.5875,
     "usdt": {
       "free": "9965.46010000",
       "locked": "0.00000000"
@@ -61,40 +61,40 @@
         "qty": "1.02",
         "free": "1.02000000",
         "locked": "0.00000000",
-        "mark": "1723.21000000",
-        "valueUsd": 1757.6742
+        "mark": "1719.42000000",
+        "valueUsd": 1753.8084
       },
       {
         "coin": "BTC",
         "qty": "1",
         "free": "1.00000000",
         "locked": "0.00000000",
-        "mark": "61366.49000000",
-        "valueUsd": 61366.49
+        "mark": "61260.99000000",
+        "valueUsd": 61260.99
       },
       {
         "coin": "SOL",
         "qty": "4",
         "free": "4.00000000",
         "locked": "0.00000000",
-        "mark": "72.30000000",
-        "valueUsd": 289.2
+        "mark": "72.11000000",
+        "valueUsd": 288.44
       },
       {
         "coin": "BNB",
         "qty": "1",
         "free": "1.00000000",
         "locked": "0.00000000",
-        "mark": "556.31000000",
-        "valueUsd": 556.31
+        "mark": "554.69000000",
+        "valueUsd": 554.69
       },
       {
         "coin": "XRP",
         "qty": "341",
         "free": "341.00000000",
         "locked": "0.00000000",
-        "mark": "0.93860000",
-        "valueUsd": 320.0626
+        "mark": "0.93900000",
+        "valueUsd": 320.199
       }
     ],
     "openOrders": []

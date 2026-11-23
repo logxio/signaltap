@@ -216,8 +216,10 @@ export function statusCard(label: string, status: string, detail: string) {
 }
 
 /** Paints packed 4-bit pixels as waveguide-green alpha onto a 2D context. */
+/** Browser emission colour for lit G2 pixels (#71F5A5). */
+export const EMIT = [113, 245, 165] as const;
 export function paintBytes(context: CanvasRenderingContext2D, bytes: Uint8Array, x: number, y: number,
-  width = IMAGE.width, height = IMAGE.height, rgb: readonly [number, number, number] = [92, 224, 138]) {
+  width = IMAGE.width, height = IMAGE.height, rgb: readonly [number, number, number] = EMIT) {
   const layer = document.createElement('canvas');
   Object.assign(layer, { width, height });
   const image = layer.getContext('2d')!.createImageData(width, height);
