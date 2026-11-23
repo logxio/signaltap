@@ -1,7 +1,26 @@
 {
-  "startedAt": "2026-11-23T12:27:07.085Z",
-  "exchange": "https://testnet.binance.vision",
-  "ledger": "https://signaltap.yansu.me/api/public/ledger",
-  "status": "awaiting_signal",
-  "finishedAt": "2026-11-23T12:37:07.640Z"
+  "timestamp": "2026-11-23T13:05:27Z",
+  "status": "verified_live_e2e",
+  "network": "Binance Spot Testnet",
+  "publicUrl": "https://signaltap.yansu.me",
+  "publicLedgerUrl": "https://signaltap.yansu.me/api/public/ledger",
+  "telegramBot": "@signaltap_g2_bot",
+  "telegramGroup": "SignalTap Alpha",
+  "order": {
+    "orderId": 11832798,
+    "symbol": "ETHUSDT",
+    "side": "BUY",
+    "type": "LIMIT",
+    "price": "1460.00000000",
+    "initialStatus": "NEW",
+    "finalStatus": "CANCELED",
+    "receiptRef": "a767d3d08ba5d4df",
+    "canceledBy": "operator_telegram_inline_button"
+  },
+  "telegramReceipt": {
+    "messageId": "8",
+    "buttons": ["Cancel Order", "Sell 50%", "Audit Log"],
+    "inlineCancelVerified": true
+  },
+  "publicLedgerOrderCount": 5
 }
