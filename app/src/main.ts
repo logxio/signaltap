@@ -10,7 +10,7 @@ let voiceText = '', notice = '', chunks: Uint8Array[] = [], bytes = 0;
 let timer: number | undefined, receiptTimer: number | undefined, captureTimer: number | undefined;
 let renderChain = Promise.resolve(), last = ['', '', ''];
 const $ = (id: string) => document.getElementById(id)!;
-const money = (n: number | undefined | null) => n == null ? '—' : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (n: number | undefined | null) => n == null ? 'n/a' : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const shorten = (s: string, n: number) => s.length > n ? s.slice(0, n - 1) + '…' : s;
 const safeText = (id: string, value: string) => { $(id).textContent = value; };
 function showError(error: unknown) { notice = error instanceof Error ? error.message : String(error); safeText('notice', notice); schedule(); }
