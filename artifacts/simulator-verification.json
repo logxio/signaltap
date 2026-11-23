@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-23T11:29:24.071Z",
+  "timestamp": "2026-11-23T11:41:05.960Z",
   "simulator": "http://127.0.0.1:9898",
   "version": "0.9.5",
   "frames": [
@@ -7,29 +7,29 @@
       "filename": "01_feed.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.04618778935185185,
-      "sha256": "1427c044b7aaf6bb267ac41c54cceafb6604fa85c2071cf9cc8b893f5b90a71c"
+      "brightRatio": 0.04656153549382716,
+      "sha256": "b6c58594b7fa982afa066caa826fd24a6d93caf6c33a495e64614d756845172f"
     },
     {
       "filename": "02_drafts.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.016396604938271605,
-      "sha256": "01275aa71920bc919b8176a3f4d1612c8751f6abd197fdbe503ee3a9d9f41ee4"
+      "brightRatio": 0.01646291473765432,
+      "sha256": "37d05baf7c97af7729024ea5361fb530adedd5d7d3831f948a0869c303018e1d"
     },
     {
       "filename": "03_confirm_gate.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.059733072916666664,
-      "sha256": "e4396ec2ac9cd332a9d97ea71e1d4d75d5a995370491f82cb869ab6e9b9338c8"
+      "brightRatio": 0.05974512924382716,
+      "sha256": "66a11044c7ba75c00a1f245d880e54f6918441fa0c7237227c702467ec47b247"
     },
     {
       "filename": "04_positions.png",
       "width": 576,
       "height": 288,
-      "brightRatio": 0.024950569058641976,
-      "sha256": "a4cab953e02a8aeae0091ddc9b041e10818f5e7ceddbf9fbde1d9948a7b32de0"
+      "brightRatio": 0.027856143904320986,
+      "sha256": "dcbc6672071fdd0b1324ff3509a6bf5fd1f2ea3c1e1e3136ebef1ecf224ef513"
     },
     {
       "filename": "05_exit_request.png",
@@ -50,54 +50,64 @@
   ],
   "account": {
     "endpoint": "https://testnet.binance.vision",
-    "equityUsd": 74269.569,
+    "equityUsd": 74431.2766,
     "usdt": {
-      "free": "9982.74660000",
-      "locked": "0.00000000"
+      "free": "9950.76650000",
+      "locked": "14.69360000"
     },
     "holdings": [
       {
         "coin": "ETH",
-        "qty": "1.01",
-        "free": "1.01000000",
+        "qty": "1.02",
+        "free": "1.02000000",
         "locked": "0.00000000",
-        "mark": "1725.01000000",
-        "valueUsd": 1742.2601
+        "mark": "1728.16000000",
+        "valueUsd": 1762.7232
       },
       {
         "coin": "BTC",
         "qty": "1",
         "free": "1.00000000",
         "locked": "0.00000000",
-        "mark": "61376.88000000",
-        "valueUsd": 61376.88
+        "mark": "61533.85000000",
+        "valueUsd": 61533.85
       },
       {
         "coin": "SOL",
         "qty": "4",
         "free": "4.00000000",
         "locked": "0.00000000",
-        "mark": "72.58000000",
-        "valueUsd": 290.32
+        "mark": "72.76000000",
+        "valueUsd": 291.04
       },
       {
         "coin": "BNB",
         "qty": "1",
         "free": "1.00000000",
         "locked": "0.00000000",
-        "mark": "556.72000000",
-        "valueUsd": 556.72
+        "mark": "557.22000000",
+        "valueUsd": 557.22
       },
       {
         "coin": "XRP",
         "qty": "341",
         "free": "341.00000000",
         "locked": "0.00000000",
-        "mark": "0.94030000",
-        "valueUsd": 320.6423
+        "mark": "0.94130000",
+        "valueUsd": 320.9833
       }
     ],
-    "openOrders": []
+    "openOrders": [
+      {
+        "orderId": 11820916,
+        "symbol": "ETHUSDT",
+        "coin": "ETH",
+        "side": "BUY",
+        "qty": "0.01000000",
+        "price": "1469.36000000",
+        "status": "NEW"
+      }
+    ]
   },
   "nativeExitDialog": {
     "status": "requires_hardware",

@@ -1,12 +1,14 @@
 {
-  "timestamp": "2026-11-23T11:08:06.271Z",
+  "timestamp": "2026-11-23T11:38:35.641Z",
   "endpoint": "https://testnet.binance.vision",
   "tests": [
+    "Mini App signed operator fixture, local development pairing, scoped bearer, pair allowlist, cap and live audit stream",
     "companion origin, pairing, session ownership, physical tap, revoked token, $500 cap, coin allowlist, Spot 1x and minimum lot",
     "offline PCM transcription produces a Spot intent without an execution token",
     "MARKET BUY filled 0.01 ETH; consumed tap token rejected on replay",
-    "LIMIT BUY rested at 1466.53 USDT and its DELETE returned CANCELED",
-    "Discord REST readback verified direct rich embeds, zero source reference, and all three interactive buttons"
+    "Companion tap canceled the exact resting order and Telegram returned a cancellation receipt",
+    "LIMIT BUY rested at 1469.36 USDT and its DELETE returned CANCELED",
+    "Telegram Bot API response confirmed receipt message IDs and inline keyboard labels"
   ],
   "voice": {
     "transcript": "By 0.05 ETH and reply in.",
@@ -21,106 +23,77 @@
     "provider": "whisper.cpp (local)"
   },
   "market": {
-    "id": "4e3ab77f-7103-4c74-8fc3-36aa5a24be73",
-    "timestamp": 1795432088071,
+    "id": "3aa7baa4-c69b-489b-8624-afe5a3134e7f",
+    "timestamp": 1795433978312,
     "status": "complete",
     "orders": [
       {
         "coin": "ETH",
         "symbol": "ETHUSDT",
         "status": "FILLED",
-        "orderId": 11816517,
+        "orderId": 11820915,
         "executedQty": "0.01000000",
-        "avgFillPrice": "1725.34"
+        "type": "MARKET",
+        "avgFillPrice": "1728.65"
       }
     ],
-    "discord": {
+    "telegram": {
       "status": "sent",
-      "messageId": "1574381068822388737"
+      "messageId": "5",
+      "chatTitle": "SignalTap Alpha",
+      "buttons": [
+        "Sell 50%",
+        "Audit Log"
+      ]
     }
   },
   "limit": {
-    "id": "fdb622d7-1960-4392-8451-2b8cd2b06274",
-    "timestamp": 1795432089327,
+    "id": "9b3e75f6-bcad-44cd-82a4-a435e42f55a7",
+    "timestamp": 1795433979128,
     "status": "complete",
     "orders": [
       {
         "coin": "ETH",
         "symbol": "ETHUSDT",
         "status": "NEW",
-        "orderId": 11816518,
-        "executedQty": "0.00000000"
+        "orderId": 11820916,
+        "executedQty": "0.00000000",
+        "type": "LIMIT"
       }
     ],
-    "discord": {
+    "telegram": {
       "status": "sent",
-      "messageId": "1574381073159295091"
+      "messageId": "6",
+      "chatTitle": "SignalTap Alpha",
+      "buttons": [
+        "Cancel Order",
+        "Sell 50%",
+        "Audit Log"
+      ]
     }
   },
   "cancellation": {
-    "id": "fe05f65b-0cc9-4450-9f6c-6d8040968641",
-    "timestamp": 1795432090545,
+    "id": "40bc5689-4471-4cfe-b9cb-626252ebd3b4",
+    "timestamp": 1795434070472,
     "status": "complete",
     "orders": [
       {
         "coin": "ETH",
         "symbol": "ETHUSDT",
         "status": "CANCELED",
-        "orderId": 11816518,
-        "executedQty": "0.00000000"
+        "orderId": 11820916,
+        "executedQty": "0.00000000",
+        "type": "LIMIT"
       }
     ],
-    "discord": {
+    "telegram": {
       "status": "sent",
-      "messageId": "1574381077475229767"
-    }
-  },
-  "discord": [
-    {
-      "server": "SignalTap Alpha",
-      "channel": "常规",
-      "messageId": "1574381068822388737",
-      "embed": "SignalTap | Binance Spot Testnet",
+      "messageId": "7",
+      "chatTitle": "SignalTap Alpha",
       "buttons": [
-        {
-          "label": "Cancel Order",
-          "type": 2,
-          "disabled": true
-        },
-        {
-          "label": "Sell 50%",
-          "type": 2,
-          "disabled": false
-        },
-        {
-          "label": "Audit Log",
-          "type": 2,
-          "disabled": false
-        }
-      ]
-    },
-    {
-      "server": "SignalTap Alpha",
-      "channel": "常规",
-      "messageId": "1574381073159295091",
-      "embed": "SignalTap | Binance Spot Testnet",
-      "buttons": [
-        {
-          "label": "Cancel Order",
-          "type": 2,
-          "disabled": false
-        },
-        {
-          "label": "Sell 50%",
-          "type": 2,
-          "disabled": false
-        },
-        {
-          "label": "Audit Log",
-          "type": 2,
-          "disabled": false
-        }
+        "Sell 50%",
+        "Audit Log"
       ]
     }
-  ]
+  }
 }

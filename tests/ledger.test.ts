@@ -13,7 +13,7 @@ function localArchive() {
   archive.read({ event: 'execution.started', data: { receiptId: 'private-reference', orders: [{ coin: 'ETH', side: 'BUY', type: 'LIMIT', limitPrice: '2000' }], cancellations: [] } });
   archive.read({ event: 'execution.receipt', data: { id: 'private-reference', timestamp: 1000,
     orders: [{ coin: 'ETH', symbol: 'ETHUSDT', orderId: 12, status: 'NEW', executedQty: '0', clientOrderId: 'private-client-id' }],
-    discord: { messageId: 'private-message-id', url: 'private-link' }, token: 'private-token' } });
+    telegram: { messageId: 'private-message-id', url: 'private-link' }, token: 'private-token' } });
   archive.read({ event: 'execution.started', data: { receiptId: 'cancel-reference', orders: [],
     cancellations: [{ coin: 'ETH', symbol: 'ETHUSDT', orderId: 12, side: 'BUY', price: '2000' }] } });
   archive.read({ event: 'execution.receipt', data: { id: 'cancel-reference', timestamp: 1100,

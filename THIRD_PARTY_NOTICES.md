@@ -6,7 +6,6 @@ SignalTap uses these open-source packages. Their licenses remain available in th
 | --- | --- | --- |
 | Even Hub SDK | MIT | https://www.npmjs.com/package/@evenrealities/even_hub_sdk |
 | Even Hub ASR template | MIT | https://github.com/even-realities/evenhub-templates |
-| discord.js | Apache-2.0 | https://github.com/discordjs/discord.js |
 | Express | MIT | https://github.com/expressjs/express |
 | Vite | MIT | https://github.com/vitejs/vite |
 

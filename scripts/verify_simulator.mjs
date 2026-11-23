@@ -66,12 +66,12 @@ assert.equal(await (await request('/api/ping')).text(), 'pong'); report.assertio
 let liveState;
 await waitFor(async () => {
   const r = await fetch(backend + '/api/state'); const s = await r.json();
-  if (s.infoUrl !== 'https://testnet.binance.vision' || s.marketStatus !== 'connected' || s.discordStatus !== 'connected' ||
+  if (s.infoUrl !== 'https://testnet.binance.vision' || s.marketStatus !== 'connected' || s.telegramStatus !== 'connected' ||
       s.account?.status !== 'connected' || !(s.account.equity > 0) || s.accountError ||
       !['ETH', 'BTC', 'SOL', 'BNB', 'XRP'].every(c => s.markets.some(m => m.coin === c && Number(m.mark) > 0))) return false;
   liveState = s;
   return true;
-}, 'live Binance Spot Testnet account and Discord Gateway');
+}, 'live Binance Spot Testnet account and Telegram Bot API');
 await waitFor(async () => {
   const image = PNG.sync.read(Buffer.from(await (await request('/api/screenshot/glasses')).arrayBuffer()));
   return image.data[(235 * 576 + 32) * 4 + 3] > 0;

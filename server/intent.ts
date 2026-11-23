@@ -5,7 +5,7 @@ export function coinIn(text: string): Coin | undefined {
   return COINS.find(coin => new RegExp(`\\b${coin}(?:USDT)?\\b`, 'i').test(text));
 }
 function requireCoin(text?: string): Coin {
-  const coin = text?.toUpperCase() as Coin;
+  const coin = text?.toUpperCase().replace(/USDT$/, '') as Coin;
   if (!COINS.includes(coin)) throw new Error('Choose ETH, BTC, SOL, BNB or XRP.');
   return coin;
 }
@@ -51,5 +51,10 @@ export function quickDrafts(signal?: Signal, mark?: string): string[] {
   const qty = { ETH: '0.05', BTC: '0.001', SOL: '0.2', BNB: '0.05', XRP: '30' }[coin];
   const target = /\b(?:watching|target|above|below)\s*\$?(\d+(?:\.\d+)?)/i.exec(signal?.text || '')?.[1] ?? (mark ? String(Number(mark)) : '');
   const first = signal?.bias === 'short' ? 'Sell' : 'Buy';
-  return [`${first} ${qty} ${coin} and reply In`, `${first === 'Buy' ? 'Sell' : 'Buy'} ${qty} ${coin}`, `Reply Watching${target ? ` ${target}` : ''}`];
+  let explicit: string | undefined;
+  if (signal?.source === 'telegram' && signal.text.length <= 1000) {
+    try { if (parseIntent(signal.text).action === 'trade') explicit = signal.text; }
+    catch { /* Market commentary uses the suggested drafts below. */ }
+  }
+  return [explicit ?? `${first} ${qty} ${coin} and reply In`, `${first === 'Buy' ? 'Sell' : 'Buy'} ${qty} ${coin}`, `Reply Watching${target ? ` ${target}` : ''}`];
 }

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { compare, multiply } from './precision';
-import { COINS, type Draft, type Intent, type OpenOrder, type OrderPlan, type Signal } from './types';
+import { COINS, type Draft, type ExecutionPlan, type Intent, type OpenOrder, type OrderPlan, type Signal } from './types';
 
 export const MAX_ORDER_NOTIONAL_USD = 500;
 export class RiskGuard {
@@ -40,11 +40,15 @@ export class RiskGuard {
       if (intent.action !== 'trade' && (order.side !== 'SELL' || order.type !== 'MARKET')) throw new Error('Balance reductions use a spot market sell.');
     }
   }
-  issue(intent: Intent, orders: OrderPlan[], cancellations: OpenOrder[], session: string, signal?: Signal): Draft {
+  prepare(intent: Intent, orders: OrderPlan[], cancellations: OpenOrder[], signal?: Signal): ExecutionPlan {
     this.validate(intent, orders, cancellations);
+    return { intent, orders, cancellations, signal, cap: this.limit, riskVersion: this.version };
+  }
+  issue(intent: Intent, orders: OrderPlan[], cancellations: OpenOrder[], session: string, signal?: Signal): Draft {
+    const plan = this.prepare(intent, orders, cancellations, signal);
     for (const [key, value] of this.drafts) if (value.draft.expiresAt <= this.now()) this.drafts.delete(key);
     if (this.drafts.size >= 100) throw new Error('Too many pending drafts. Wait two minutes or cancel a draft.');
-    const draft: Draft = { token: randomBytes(24).toString('hex'), expiresAt: this.now() + 120000, intent, orders, cancellations, signal, cap: this.limit, riskVersion: this.version };
+    const draft: Draft = { token: randomBytes(24).toString('hex'), expiresAt: this.now() + 120000, ...plan };
     this.drafts.set(draft.token, { draft: structuredClone(draft), session });
     return draft;
   }
@@ -61,7 +65,7 @@ export class RiskGuard {
     this.revalidate(draft);
     return draft;
   }
-  revalidate(draft: Draft) {
+  revalidate(draft: ExecutionPlan) {
     if (draft.riskVersion !== this.version) throw new Error('Risk limits changed. Create a new confirmation.');
     this.validate(draft.intent, draft.orders, draft.cancellations);
   }

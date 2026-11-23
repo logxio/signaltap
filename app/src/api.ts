@@ -1,8 +1,8 @@
-import type { AccountState, DiscordRequest, Draft, Market, Receipt, Signal } from '../../server/types';
+import type { AccountState, Draft, Market, Receipt, Signal } from '../../server/types';
 export interface State {
   pairingCode?: string; marketStatus: string; marketError: string | null; marketAt: number; markets: Market[];
-  account: AccountState; accountError: string | null; discordStatus: string; voiceStatus: string; risk: { maxNotional: number };
-  signal: Signal | null; drafts: string[]; discordRequests: DiscordRequest[];
+  account: AccountState; accountError: string | null; telegramStatus: string; voiceStatus: string; risk: { maxNotional: number };
+  signal: Signal | null; drafts: string[];
 }
 export type { Draft, Receipt };
 export const apiBase = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : 'http://localhost:8787')).replace(/\/$/, '');

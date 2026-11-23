@@ -19,10 +19,11 @@ let env = {};
 try { env = parse(readFileSync('.env')); }
 catch (error) { if (error.code !== 'ENOENT') throw error; }
 const credentials = Object.entries({ ...env, ...process.env }).filter(([name, value]) =>
-  /^(?:BINANCE_TESTNET_API_(?:KEY|SECRET)|DISCORD_(?:BOT_TOKEN|CHANNEL_ID|OPERATOR_ID)|STT_API_KEY)$/.test(name) && value.length > 8);
+  /(?:_TOKEN|_API_KEY|_API_SECRET|_PRIVATE_KEY|^TELEGRAM_(?:CHAT_ID|OPERATOR_ID))$/.test(name) && value.length > 8);
 function scan(bytes, label) {
   for (const [name, value] of credentials) assert(!bytes.includes(value), `${label} contains ${name}`);
   const text = bytes.toString('utf8');
+  assert(!/\b\d{7,}:[A-Za-z0-9_-]{30,}\b/.test(text), `${label} contains a Telegram credential pattern`);
   assert(!/\b(?:hyperliquid|hypercore|hyperevm|viem|HL_PRIVATE_KEY|HL_ACCOUNT_ADDRESS)\b/i.test(text), `${label} contains a retired integration`);
 }
 scan(manifestBytes, manifestPath);

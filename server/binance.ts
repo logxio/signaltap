@@ -10,9 +10,9 @@ type Method = 'GET' | 'POST' | 'DELETE';
 type Filter = { filterType: string } & Record<string, string | number | boolean>;
 type ExchangeOrder = {
   orderId: number; symbol: string; side: OpenOrder['side']; origQty: string; price: string;
-  status: string; executedQty: string; cummulativeQuoteQty: string;
+  type?: OrderInput['type']; status: string; executedQty: string; cummulativeQuoteQty: string;
 };
-export type HistoricalOrder = ExchangeOrder & { type: string; time: number };
+export type HistoricalOrder = Omit<ExchangeOrder, 'type'> & { type: string; time: number };
 export interface PriceHistory { closes: number[]; asOf: number | null; status: 'live' | 'cached' | 'unavailable' }
 
 class BinanceError extends Error {
@@ -59,7 +59,11 @@ export class BinanceClient {
   private refreshing?: Promise<Market[]>;
   private histories = new Map<string, { value: PriceHistory; refreshAt: number; pending?: Promise<PriceHistory> }>();
 
-  constructor(private key = process.env.BINANCE_TESTNET_API_KEY, private secret = process.env.BINANCE_TESTNET_API_SECRET) {
+  constructor(
+    private key = process.env.BINANCE_TESTNET_API_KEY,
+    private secret = process.env.BINANCE_TESTNET_API_SECRET,
+    private transport: typeof fetch = fetch,
+  ) {
     this.configured = Boolean(key && secret);
   }
 
@@ -73,7 +77,7 @@ export class BinanceClient {
         query.set('timestamp', String(Date.now() + this.clockOffsetMs));
         query.set('signature', createHmac('sha256', this.secret!).update(query.toString()).digest('hex'));
       }
-      const response = await fetch(`${BINANCE_URL}/api/v3/${path}?${query}`, {
+      const response = await this.transport(`${BINANCE_URL}/api/v3/${path}?${query}`, {
         method, redirect: 'error', signal: AbortSignal.timeout(8000),
         headers: signed ? { 'X-MBX-APIKEY': this.key! } : {},
       });
@@ -194,7 +198,7 @@ export class BinanceClient {
 
   private orderResult(coin: Coin, order: ExchangeOrder): OrderResult {
     const filled = compare(order.executedQty, 0) > 0;
-    return { coin, symbol: order.symbol, status: order.status, orderId: order.orderId, executedQty: order.executedQty,
+    return { coin, symbol: order.symbol, status: order.status, orderId: order.orderId, executedQty: order.executedQty, type: order.type,
       avgFillPrice: filled && compare(order.cummulativeQuoteQty, 0) > 0 ? divide(order.cummulativeQuoteQty, order.executedQty) : undefined };
   }
 

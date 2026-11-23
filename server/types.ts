@@ -8,7 +8,7 @@ export type Intent =
   | { action: 'cancel'; coin: Coin; orderId?: number; reply?: string }
   | { action: 'flatten'; reply?: string }
   | { action: 'reply'; reply?: string };
-export interface Signal { id: string; source: 'discord' | 'developer'; author: string; channel: string; text: string; coin: Coin; bias: 'long' | 'short' | 'watch'; timestamp: number; messageId?: string }
+export interface Signal { id: string; source: 'telegram' | 'developer'; author: string; channel: string; text: string; coin: Coin; bias: 'long' | 'short' | 'watch'; timestamp: number; messageId?: string; chatId?: string; threadId?: number }
 export interface Market {
   coin: Coin; symbol: string; mark: string; status: string;
   stepSize: string; minQty: string; maxQty: string;
@@ -22,7 +22,8 @@ export interface OpenOrder { orderId: number; symbol: string; coin: Coin; side: 
 export interface AccountState { status: string; equity: number | null; usdt: Balance; positions: Position[]; openOrders: OpenOrder[] }
 export interface OrderInput { coin: Coin; side: Side; qty: string | number; type: OrderType; limitPrice?: string | number }
 export interface OrderPlan extends OrderInput { qty: string; limitPrice?: string; mark: string; notional: string }
-export interface Draft { token: string; expiresAt: number; intent: Intent; orders: OrderPlan[]; cancellations: OpenOrder[]; signal?: Signal; cap: number; riskVersion: number }
-export interface OrderResult { coin: Coin; symbol: string; status: string; orderId?: number; executedQty?: string; avgFillPrice?: string; error?: string; clientOrderId?: string }
-export interface Receipt { id: string; timestamp: number; status: 'complete' | 'partial' | 'rejected'; orders: OrderResult[]; discord: { status: string; messageId?: string; url?: string; error?: string }; error?: string }
-export interface DiscordRequest { id: string; label: string; expiresAt: number }
+export interface ExecutionPlan { intent: Intent; orders: OrderPlan[]; cancellations: OpenOrder[]; signal?: Signal; cap: number; riskVersion: number }
+export interface Draft extends ExecutionPlan { token: string; expiresAt: number }
+export interface OrderResult { coin: Coin; symbol: string; status: string; orderId?: number; executedQty?: string; avgFillPrice?: string; error?: string; clientOrderId?: string; type?: OrderType }
+export interface TelegramReceipt { status: string; messageId?: string; chatId?: string; chatTitle?: string; buttons?: string[]; replyToMessageId?: string; error?: string }
+export interface Receipt { id: string; timestamp: number; status: 'complete' | 'partial' | 'rejected'; orders: OrderResult[]; telegram: TelegramReceipt; error?: string }

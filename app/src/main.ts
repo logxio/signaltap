@@ -24,11 +24,7 @@ const safeText = (id: string, value: string) => { $(id).textContent = value; };
 function showError(error: unknown) { notice = error instanceof Error ? error.message : String(error); safeText('notice', notice); schedule(); }
 function run(work: () => Promise<void>) { void work().catch(showError); }
 const defaultDrafts = ['Buy 0.05 ETH and reply In', 'Sell 0.05 ETH', 'Reply Watching'];
-function draftChoices() {
-  const request = state?.discordRequests[0];
-  return [ ...(request ? [{ label: request.label, requestId: request.id }] : []),
-    ...(state?.drafts ?? defaultDrafts).map(label => ({ label, requestId: undefined })) ];
-}
+function draftChoices() { return state?.drafts ?? defaultDrafts; }
 function activeHolding() {
   const holdings = state?.account.positions.filter(p => Number(p.free) > 0) ?? [];
   return holdings.find(p => p.coin === state?.signal?.coin) ?? holdings[0];
@@ -58,11 +54,11 @@ function lines(): [string, string, string] {
     const chart = history?.symbol === `${coin}USDT` ? history.data : undefined;
     const tag = chart?.status === 'live' ? ' · 24h' : chart?.status === 'cached' ? ' · 24h cached' : '';
     const price = mark ? `${coin} $${money(Number(mark))}${live ? '' : ' (cached)'}${tag}` : 'Connecting to Binance Spot Testnet…';
-    main = signal ? `Discord · ${shorten(signal.author, 20)} · #${shorten(signal.channel, 18)}\n${glassesRow(signal.text.replace(/\s+/g, ' '), 2)}\n${price} · ${signal.bias.toUpperCase()}`
-      : `Discord · ${state?.discordStatus === 'connected' ? 'Listening for signals' : 'Connecting…'}\n${price}\n${state?.account.equity == null ? 'Loading spot balances…' : `Spot equity $${money(state.account.equity)}`}`;
+    main = signal ? `${signal.source === 'telegram' ? 'Telegram' : 'Developer'} · ${shorten(signal.author, 20)} · #${shorten(signal.channel, 18)}\n${glassesRow(signal.text.replace(/\s+/g, ' '), 2)}\n${price} · ${signal.bias.toUpperCase()}`
+      : `Telegram · ${state?.telegramStatus === 'connected' ? 'Listening for signals' : 'Connecting…'}\n${price}\n${state?.account.equity == null ? 'Loading spot balances…' : `Spot equity $${money(state.account.equity)}`}`;
   } else if (view === 'drafts') {
     const choices = draftChoices();
-    main = choices.map(({ label }, i) => `${i === Math.min(cursor, choices.length - 1) ? '>' : ' '} ${label.replace(' and reply ', ' + Reply ')}`).join('\n');
+    main = choices.map((label, i) => `${i === Math.min(cursor, choices.length - 1) ? '>' : ' '} ${label.replace(' and reply ', ' + Reply ')}`).join('\n');
     footer = 'Swipe Select   Tap Review   2x Exit';
   } else if (view === 'positions') {
     const account = state?.account;
@@ -85,19 +81,19 @@ function lines(): [string, string, string] {
     const label = draft.intent.action === 'flatten' ? 'SELL ALL FREE BALANCES'
       : draft.intent.action === 'close' ? `SELL ${draft.intent.closePercent}% ${draft.intent.coin} FREE`
       : order ? `${order.type} ${order.side} ${qty(order.qty)} ${order.coin}` : '';
-    const reply = draft.intent.reply ? glassesRow(`Reply “${shorten(draft.intent.reply, 65)}”`, 2) : 'Discord receipt after execution';
+    const reply = draft.intent.reply ? glassesRow(`Reply “${shorten(draft.intent.reply, 65)}”`, 2) : 'Telegram receipt after execution';
     main = order ? [label, `Last $${money(Number(order.mark))}${order.limitPrice ? ` · Limit $${money(Number(order.limitPrice))}` : ''}`,
       `Notional $${money(draft.orders.reduce((n, o) => n + Number(o.notional), 0))}${draft.orders.length > 1 ? ` · ${draft.orders.length} orders` : ' · Spot 1x'}`,
       `CAP OK · $${draft.cap} per order`, reply].join('\n')
       : cancelled.length ? `CANCEL ${cancelled.length} ${cancelled[0].coin} ORDER${cancelled.length > 1 ? 'S' : ''}\n${cancelled.slice(0, 2).map(o => `#${o.orderId} ${o.side} ${qty(o.qty)} @ $${money(Number(o.price))}`).join('\n')}\n${reply}`
-      : `POST TO DISCORD\n${glassesRow(`“${shorten(draft.intent.reply || '', 140)}”`, 4)}`;
-    footer = busy ? 'Waiting for Binance and Discord…' : 'Tap Sign & Send   Down Cancel';
+      : `POST TO TELEGRAM\n${glassesRow(`“${shorten(draft.intent.reply || '', 140)}”`, 4)}`;
+    footer = busy ? 'Waiting for Binance and Telegram…' : 'Tap Sign & Send   Down Cancel';
   } else if (view === 'receipt') {
     const results = receipt?.orders ?? [];
     main = [`Result ${receipt?.status.toUpperCase() || 'PENDING'}`,
       ...results.slice(0, 2).map(o => `${o.coin} ${o.status} ${o.error ?? `#${o.orderId}`}`),
       results.length > 2 ? `+${results.length - 2} orders in Audit Log` : receipt?.error ?? '',
-      `Discord ${receipt?.discord.status || 'pending'}${receipt?.discord.messageId ? ` · #${receipt.discord.messageId}` : ''}`,
+      `Telegram ${receipt?.telegram.status || 'pending'}${receipt?.telegram.messageId ? ` · #${receipt.telegram.messageId}` : ''}`,
     ].filter(Boolean).join('\n');
     footer = 'Returning to Glance Feed…';
   }
@@ -170,11 +166,11 @@ function schedule() {
   timer = window.setTimeout(() => { timer = undefined; renderChain = renderChain.then(render).catch(error => { safeText('notice', String(error)); console.error('Display error', String(error)); }); }, 120);
 }
 function go(next: View) { view = next; notice = ''; safeText('notice', ''); console.info(`signaltap.view ${next}`); schedule(); }
-async function review(text: string, requestId?: string) {
+async function review(text: string) {
   if (busy || mic) return; busy = true;
   try {
     if (draft) await api('/drafts/cancel', { draftToken: draft.token });
-    draft = await api<Draft>('/drafts', { text, requestId, signalId: state?.signal?.id ?? null });
+    draft = await api<Draft>('/drafts', { text, signalId: state?.signal?.id ?? null });
     go('confirm');
   }
   finally { busy = false; schedule(); }
@@ -222,7 +218,7 @@ async function input(action: string, glassesTap = false) {
     else if (view === 'voice') { if (mic) await stopVoice(); else await startVoice(); }
     else if (view === 'drafts') {
       const choices = draftChoices(), choice = choices[Math.min(cursor, choices.length - 1)];
-      await review(choice.label, choice.requestId);
+      await review(choice);
     }
     else if (view === 'positions') await review(posCursor === 1 ? 'flatten all' : `close 50% ${activeHolding()?.coin ?? state?.signal?.coin ?? 'ETH'}`);
     else if (view === 'confirm' && draft) {
@@ -259,12 +255,12 @@ async function route(event: EvenHubEvent) {
 function update(next: State) {
   state = next;
   safeText('market-status', `Binance Spot Testnet · ${state.marketStatus === 'connected' ? 'live' : state.marketStatus}`);
-  safeText('discord-status', `Discord · ${state.discordStatus.replaceAll('_', ' ')}`);
+  safeText('telegram-status', `Telegram · ${state.telegramStatus.replaceAll('_', ' ')}`);
   safeText('wallet-status', state.accountError ? 'Spot account query interrupted'
     : state.account.equity == null ? 'Waiting for spot balances' : `$${money(state.account.equity)} spot equity`);
   safeText('wallet', state.account.equity == null ? 'Configure Testnet API credentials in .env'
     : `${qty(state.account.usdt.free)} USDT free · ${qty(state.account.usdt.locked)} locked`);
-  safeText('signal-source', state.signal ? `${state.signal.author} / #${state.signal.channel} · ${state.signal.source}` : 'Waiting for Discord signals');
+  safeText('signal-source', state.signal ? `${state.signal.author} / #${state.signal.channel} · ${state.signal.source}` : 'Waiting for Telegram signals');
   safeText('signal-text', state.signal?.text || 'Messages about ETH, BTC, SOL, BNB and XRP appear here.');
   const rows = [...state.account.positions.map(p => `${p.coin} · ${qty(p.qty)} · $${money(p.valueUsd)}`),
     ...state.account.openOrders.map(o => `${o.side} ${qty(o.qty)} ${o.coin} @ $${money(Number(o.price))} · ${o.status} #${o.orderId}`)];

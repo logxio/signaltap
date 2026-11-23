@@ -24,7 +24,7 @@ for (const input of ['', 'buy everything', 'long 0 ETH', 'long 0.1 DOGE', 'buy 0
 test('use the feed coin for contextual reductions and draft replies', () => {
   assert.deepEqual(parseIntent('close 25%', 'BNB'), { action: 'close', coin: 'BNB', closePercent: '25', reply: undefined });
   assert.equal(coinIn('XRPUSDT watching 1'), 'XRP');
-  const signal = signalFrom('Bearish ETH, short the breakout below 1720', 'Alex', 'alpha', 'discord', '123');
+  const signal = signalFrom('Bearish ETH, short the breakout below 1720', 'Alex', 'alpha', 'telegram', '123');
   assert.equal(signal.bias, 'short');
   assert.equal(signal.messageId, '123');
   const drafts = quickDrafts(signal);

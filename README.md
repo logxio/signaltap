@@ -1,63 +1,75 @@
 # SignalTap
 
-Read Discord trade signals on Even G2. Say `buy 0.05 eth and reply In`, review the order, then tap the glasses to send it to Binance Spot Testnet.
+Read Telegram trade signals on Even G2. Say `buy 0.01 ETH and reply In`, review the order, then tap the glasses to send it to Binance Spot Testnet. SignalTap posts the order result back to Telegram.
 
-```sh
-npm run verify:flow
-```
-
-```text
-Market #11816517 FILLED · limit #11816518 CANCELED · Discord #1574381068822388737
-```
-
-The live run filled 0.01 ETH at 1,725.34 USDT and canceled a resting ETH bid at 1,466.53 USDT. The Discord receipt was read back from SignalTap Alpha with its embed and three buttons. [Live verification](artifacts/flow-verification.json)
+Track 03 Exchanges & Stocks and Track 01 Messaging & News. Entry for Best Telegram Integration.
 
 ![Tap to Sign on Even Hub Simulator 0.9.5](artifacts/03_confirm_gate_preview.png)
 
 ## Setup
 
-Requires Node.js 22.12 or newer. Create `.env` from `.env.example` and fill in `BINANCE_TESTNET_API_KEY`, `BINANCE_TESTNET_API_SECRET`, `DISCORD_BOT_TOKEN`, `DISCORD_CHANNEL_ID` and `DISCORD_OPERATOR_ID`. Use a funded account at [Binance Spot Testnet](https://testnet.binance.vision).
+Requires Node.js 22.12 or newer and a funded [Binance Spot Testnet](https://testnet.binance.vision) account. Copy `.env.example` to `.env` and set the Binance credentials and four Telegram settings.
 
-Enable **Message Content Intent** in the Discord developer portal. Give the bot View Channel, Read Message History, Send Messages and Embed Links permissions in your channel. SignalTap tracks ETH, BTC, SOL, BNB and XRP.
+| Setting | Value |
+| --- | --- |
+| `TELEGRAM_BOT_TOKEN` | Token issued by BotFather |
+| `TELEGRAM_BOT_USERNAME` | Username issued by BotFather |
+| `TELEGRAM_CHAT_ID` | Numeric ID of the source group or channel |
+| `TELEGRAM_OPERATOR_ID` | Numeric user ID of the operator |
+
+Add the bot to the group. Make it an administrator or disable group privacy in BotFather to receive ordinary group messages. With privacy enabled, use `/signal@your_bot buy 0.01 ETH`. Add it to a channel as an administrator to receive channel posts and publish replies there. The operator can also send `buy 0.01 ETH` directly to the bot. Run one backend poller per bot and use Telegram long polling for updates.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173` in a desktop or mobile browser. Swipe Down, Tap, then Swipe Down to see the feed, draft, confirmation and orders on a 576×288 G2 preview. Hold Voice Demo stages a sample order. Open [/ledger](http://localhost:5173/ledger) for the live Binance Spot Testnet order history.
+Open the Vite URL in a browser for the public demo or in the Even Hub simulator for the glasses companion. The local companion pairs with the backend. For Even App on a phone, build with a reachable HTTPS `VITE_API_URL`, add that origin to the manifest whitelist, and configure the exact WebView `COMPANION_ORIGIN`. Enter the pairing code printed by the backend.
 
-Open the same URL in the Even Hub simulator for the glasses bridge. The local companion pairs automatically with the backend on port 8787, or the `PORT` from `.env`. For Even App on a phone, build with a reachable HTTPS `VITE_API_URL`, add that origin to the manifest whitelist and set the exact WebView origin as `COMPANION_ORIGIN`. The remote companion uses the six-digit code printed by the backend.
+## On the glasses
 
-## Host the browser demo
+Swipe down from **Glance Feed** for **Drafts**, or up for **Balances & Orders**. Tap a draft to review it. Tap the confirmation card to send it, or swipe down to discard it. Double tap the feed to open the system exit flow.
+
+Tap or hold to speak. Release to transcribe, then review the draft. The companion text console accepts the same commands.
+
+```text
+buy 0.05 ETH and reply In
+limit buy 0.05 ETH at 1500 and reply Bid placed
+sell 0.05 ETH
+close 50% ETH
+cancel ETH orders
+reply watching 1720
+```
+
+The feed shows 24 hourly closes. The confirmation card shows the largest order's notional as a fraction of the cap. Orders use Binance lot and tick sizes. The server checks allowance and funds using the live market and enforces a 500 USDT ceiling per order. The session bound tap token expires after 120 seconds and can be used once.
+
+Telegram receipts reply to the original signal when available. **Cancel Order** appears on resting limit orders. **Sell 50%** sells half of the asset's free balance at market, subject to the same exchange filters and per order cap. Both controls expire after ten minutes and accept clicks only from the configured operator. The bot edits the receipt with the exchange result and removes the used control.
+
+## Telegram Mini App API
+
+Set `TELEGRAM_PUBLIC_URL` to the HTTPS origin serving the public ledger. **Audit Log** opens its `/ledger` page. Local setup uses a bot deep link that shows recent public order rows.
+
+Pair with `POST /api/mini/pair` using `{ code, initData }`. Pass the raw `Telegram.WebApp.initData` string. The server verifies its HMAC and timestamp, then matches the signed user ID to the configured operator. A standalone browser on loopback can use the pairing code alone during development. A configured HTTPS origin or `NODE_ENV=production` requires signed data for every Mini App pairing.
+
+Use the returned bearer token with these routes.
+
+| Route | Response |
+| --- | --- |
+| `GET /api/mini/risk` | Current cap and 500 USDT ceiling |
+| `POST /api/mini/risk` | Set `{ maxNotional }` to a whole USDT amount from 10 to 500 |
+| `GET /api/mini/pairs` | Allowed Binance Spot Testnet symbols |
+| `GET /api/mini/logs` | Recent audit events |
+| `GET /api/mini/events` | Live audit events over SSE |
+| `GET /api/mini/ledger` | Public order history, accessible without pairing |
+
+## Public demo and ledger
 
 ```sh
 npm run build
 PUBLIC_DEMO=1 node --import tsx server/index.ts
 ```
 
-Serve this process behind HTTPS on the configured port. It serves the demo, the ledger and public hourly prices. Keep the Binance Spot Testnet credentials on the server for signed order history. The ledger merges exchange history with the local execution audit and shows an opaque receipt reference. [Verified ledger snapshot](artifacts/public-ledger.json)
-
-## On the glasses
-
-Swipe down from **Glance Feed** for **Drafts**, or up for **Balances & Orders**. Tap a draft to review it. Tap the confirmation card to send, or swipe down to discard it. Double-tap on the feed opens the system exit flow through `shutDownPageContainer(1)`.
-
-The feed plots 24 hourly closes. The confirmation card shows the largest order's notional as a fraction of its cap. Each chart uses one 4-bit grayscale image container.
-
-Tap or hold to speak. Release to transcribe, then review the draft. The companion text console accepts the same commands.
-
-```text
-buy 0.05 eth and reply In
-limit buy 0.05 eth at 1500 and reply Bid placed
-sell 0.05 eth
-close 50% eth
-cancel eth orders
-reply watching 1720
-```
-
-`long` maps to spot Buy and `short` maps to spot Sell from free balance. The app checks the $500 per-order cap against the live last price and the limit when supplied. Market notional is estimated before submission. Quantity and price follow Binance's lot and tick sizes. The session-bound tap token expires after 120 seconds and can be used once. Speech and Discord buttons only stage drafts.
-
-Receipts reply to the source message when available and otherwise post to the configured Discord channel. **Cancel Order** targets a resting order. **Sell 50%** stages a sale from free balance. **Audit Log** shows the recorded result to the operator. Controls expire after ten minutes.
+Serve this process behind HTTPS. It serves the browser demo, `/ledger` and public hourly prices. The ledger merges signed Binance Spot Testnet order history with opaque local receipt references. [Verified ledger snapshot](artifacts/public-ledger.json)
 
 ## Offline voice
 
@@ -67,22 +79,23 @@ mkdir -p .models
 curl -fL https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin -o .models/ggml-tiny.en.bin
 ```
 
-Set `STT_PROVIDER=local` to force offline transcription. G2 sends 16 kHz, signed 16-bit little-endian mono PCM. On macOS, `verify:flow` uses `say` and `ffmpeg` to generate the test clip. Set `SPOT_VOICE_PCM` to provide a clip in the same raw PCM format.
+Set `STT_PROVIDER=local` to use whisper.cpp. G2 sends 16 kHz, signed 16 bit little endian mono PCM. On macOS, the verifier generates a test clip with `say` and `ffmpeg`. Set `SPOT_VOICE_PCM` to use an existing raw PCM clip.
 
 ## Verify and pack
+
+The live run filled 0.01 ETH under Binance order `11820915` and canceled resting limit order `11820916`. Telegram returned message `5` for the fill, `6` for the open limit order and `7` for the cancellation. [Live verification](artifacts/flow-verification.json)
 
 ```sh
 npm test
 npm run verify:api
 npm run verify:flow
-npm run build
 npm run pack
 npm run verify:browser
 ```
 
-`verify:api` records five live markets and signed balances. `verify:flow` sends a 0.01 ETH market buy, places and cancels a 0.01 ETH limit buy, and posts receipts to the configured Discord channel. Use a funded Testnet account with zero open ETH orders. The build produces [signaltap-0.1.0.ehpk](artifacts/signaltap-0.1.0.ehpk) for Even App 2.2.10 or later.
+`verify:flow` buys 0.01 ETH at market, places a 0.01 ETH limit order, cancels it, and checks the message IDs and keyboards returned by the Telegram Bot API. Start with no open ETH orders. Set `WAIT_TELEGRAM_SIGNAL_MS` to attach receipts to an incoming `buy 0.01 ETH` signal. Set `WAIT_TELEGRAM_CANCEL_MS` to give the operator time to test **Cancel Order** in Telegram. [Live verification](artifacts/flow-verification.json)
 
-With `npm run dev` running, start a fresh simulator session. Run the last command in a second terminal.
+With `npm run dev` running, start a fresh simulator session and run the verifier in a second terminal.
 
 ```sh
 npm install -g @evenrealities/evenhub-simulator@0.9.5
@@ -90,6 +103,6 @@ evenhub-simulator http://localhost:5173 --automation-port 9898
 npm run verify:simulator
 ```
 
-The run captured four 576x288 frames and recorded zero console errors. [Feed](artifacts/01_feed_preview.png) · [Drafts](artifacts/02_drafts_preview.png) · [Tap to Sign](artifacts/03_confirm_gate_preview.png) · [Balances & Orders](artifacts/04_positions_preview.png)
+[Feed](artifacts/01_feed_preview.png) · [Drafts](artifacts/02_drafts_preview.png) · [Tap to Sign](artifacts/03_confirm_gate_preview.png) · [Balances & Orders](artifacts/04_positions_preview.png)
 
-SignalTap uses [Binance Spot Testnet REST](https://developers.binance.com/en/docs/products/spot/testnet/rest-api), the Even Hub SDK and discord.js. See [third-party notices](THIRD_PARTY_NOTICES.md).
+The build produces [signaltap-0.1.0.ehpk](artifacts/signaltap-0.1.0.ehpk) for Even App 2.2.10 or later. SignalTap uses the official [Binance Spot Testnet REST API](https://developers.binance.com/en/docs/products/spot/testnet/rest-api), [Telegram Bot API](https://core.telegram.org/bots/api) and Even Hub SDK. The G2 capture lifecycle follows the Even Hub ASR template. [Third party notices](THIRD_PARTY_NOTICES.md)

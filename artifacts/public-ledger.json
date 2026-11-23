@@ -1,8 +1,30 @@
 {
   "network": "Binance Spot Testnet",
   "status": "live",
-  "asOf": 1795433343524,
+  "asOf": 1795434354657,
   "orders": [
+    {
+      "orderId": 11820916,
+      "symbol": "ETHUSDT",
+      "side": "BUY",
+      "type": "LIMIT",
+      "price": "1469.36000000",
+      "executedQty": "0.00000000",
+      "status": "CANCELED",
+      "time": 1795433987987,
+      "receiptRef": "61af4cc98104dd78"
+    },
+    {
+      "orderId": 11820915,
+      "symbol": "ETHUSDT",
+      "side": "BUY",
+      "type": "MARKET",
+      "price": "1728.65",
+      "executedQty": "0.01000000",
+      "status": "FILLED",
+      "time": 1795433987163,
+      "receiptRef": "5520fdf953fd8e93"
+    },
     {
       "orderId": 11816518,
       "symbol": "ETHUSDT",
