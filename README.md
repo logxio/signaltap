@@ -1,95 +1,74 @@
 # SignalTap
 
-Read a Discord alpha signal on your G2, choose a silent draft or speak an intent, then tap to sign on Hyperliquid Testnet.
+Read Discord trade signals on Even G2. Say `buy 0.05 eth and reply In`, review the order, then tap the glasses to send it to Binance Spot Testnet.
 
-![Physical confirmation on the official simulator](artifacts/03_confirm_gate_preview.png)
+```sh
+npm run verify:flow
+```
 
-SignalTap connects **Discord** and **Hyperliquid Testnet**. Each trade shows its direction, size, leverage, live mark, limit price, notional and reply before a physical confirmation. A swipe cancels the draft.
+```text
+Market #11816517 FILLED · limit #11816518 CANCELED · Discord #1574381068822388737
+```
 
-## Run locally
+The live run filled 0.01 ETH at 1,725.34 USDT and canceled a resting ETH bid at 1,466.53 USDT. The Discord receipt was read back from SignalTap Alpha with its embed and three buttons. [Live verification](artifacts/flow-verification.json)
 
-Requires Node.js 22.12 or newer. The frontend uses Vite and the backend uses Express, both in TypeScript.
+![Tap to Sign on Even Hub Simulator 0.9.5](artifacts/03_confirm_gate_preview.png)
+
+## Setup
+
+Requires Node.js 22.12 or newer. Create `.env` from `.env.example` and fill in `BINANCE_TESTNET_API_KEY`, `BINANCE_TESTNET_API_SECRET`, `DISCORD_BOT_TOKEN`, `DISCORD_CHANNEL_ID` and `DISCORD_OPERATOR_ID`. Use a funded account at [Binance Spot Testnet](https://testnet.binance.vision).
+
+Enable **Message Content Intent** in the Discord developer portal. Give the bot View Channel, Read Message History, Send Messages and Embed Links permissions in your channel. SignalTap tracks ETH, BTC, SOL, BNB and XRP.
 
 ```sh
 npm ci
-cp .env.example .env
-npm run gen-wallet
 npm run dev
 ```
 
-Open `http://localhost:5173`. The backend defaults to `127.0.0.1:8787`; set `PORT` in `.env` if that port is occupied. Vite forwards `/api` to that port. The six-digit pairing code appears on the companion and glasses. The local companion pairs automatically; state-changing requests require the returned session token.
+Open `http://localhost:5173`. The local companion pairs automatically with the backend on port 8787, or the `PORT` from `.env`. For a phone, build with a reachable HTTPS `VITE_API_URL`, add that origin to the manifest whitelist and set the exact WebView origin as `COMPANION_ORIGIN`. The remote companion uses the six-digit code printed by the backend.
 
-The first screen shows real Testnet marks and setup status while Discord is being configured. A new wallet has zero equity. `gen-wallet` writes a fresh private key only to `.env` with owner-only permissions and prints the public address and [Testnet faucet](https://app.hyperliquid-testnet.xyz/drip) link. Follow the faucet's current eligibility instructions. Keep this wallet dedicated to Testnet.
+## On the glasses
 
-### Connect your Alpha channel
+Swipe down from **Glance Feed** for **Drafts**, or up for **Balances & Orders**. Tap a draft to review it. Tap the confirmation card to send, or swipe down to discard it. Double-tap on the feed opens the system exit flow through `shutDownPageContainer(1)`.
 
-Set `DISCORD_BOT_TOKEN` and `DISCORD_CHANNEL_ID` in `.env`. In the Discord developer portal, enable **Message Content Intent**. Invite the bot with View Channel, Read Message History, Send Messages and Embed Links permissions. Set `DISCORD_OPERATOR_ID` to the wallet operator's Discord user ID; otherwise controls use the bot application owner's ID. Team-owned applications should set the operator explicitly. Restart the backend.
+Tap or hold to speak. Release to transcribe, then review the draft. The companion text console accepts the same commands.
 
-Messages mentioning ETH, BTC, SOL, HYPE or ARB enter the feed with the sender, channel, original text and direction bias. Confirmed actions reply to the original message with the actual order ID, average price, risk status and interactive controls. **Cancel Order** is enabled for a resting order. **Close 50%** is a one-time control for the configured wallet operator and passes the same reduce-only risk checks. Controls expire in ten minutes.
+```text
+buy 0.05 eth and reply In
+limit buy 0.05 eth at 1500 and reply Bid placed
+sell 0.05 eth
+close 50% eth
+cancel eth orders
+reply watching 1720
+```
 
-The signal injection console labels its messages as development inputs. Discord replies attach to actual Discord source messages.
+`long` maps to spot Buy and `short` maps to spot Sell from free balance. The app checks the $500 per-order cap against the live last price and the limit when supplied. Market notional is estimated before submission. Quantity and price follow Binance's lot and tick sizes. The session-bound tap token expires after 120 seconds and can be used once. Speech and Discord buttons only stage drafts.
 
-### Speak or test a text command
+Receipts reply to the source message when available and otherwise post to the configured Discord channel. **Cancel Order** targets a resting order. **Sell 50%** stages a sale from free balance. **Audit Log** shows the recorded result to the operator. Controls expire after ten minutes.
 
-For offline transcription on macOS, install whisper.cpp and download the English tiny model from the project directory:
+## Offline voice
 
 ```sh
-brew install whisper-cpp
+brew install whisper-cpp ffmpeg
 mkdir -p .models
 curl -fL https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin -o .models/ggml-tiny.en.bin
 ```
 
-SignalTap uses local Whisper when the HTTP credentials are incomplete. Set `STT_PROVIDER=local` to select it explicitly. `WHISPER_CLI_PATH` and `WHISPER_MODEL_PATH` override the default paths.
+Set `STT_PROVIDER=local` to force offline transcription. G2 sends 16 kHz, signed 16-bit little-endian mono PCM. On macOS, `verify:flow` uses `say` and `ffmpeg` to generate the test clip. Set `SPOT_VOICE_PCM` to provide a clip in the same raw PCM format.
 
-For a Whisper-compatible transcription service, set `STT_ENDPOINT` to its full audio transcription URL, `STT_API_KEY`, and optionally `STT_MODEL`. For Deepgram, set `STT_PROVIDER=deepgram` and the full listen URL as `STT_ENDPOINT`. Credentials stay on the backend. G2 audio is 16kHz signed 16-bit little-endian mono PCM, captured for up to 29 seconds and wrapped as WAV for transcription. Release or tap to stop capture and review the parsed intent.
-
-The companion intent console accepts the same commands:
-
-```text
-long 0.1 eth 3x and reply alex i'm in
-short 0.001 btc 2x
-close 50% eth
-flatten all
-reply watching 3200
-```
-
-Every command opens a confirmation card. A tap executes the reviewed draft; speech and text entry only create drafts.
-
-## On the glasses
-
-| View | Gesture |
-| --- | --- |
-| Signal Feed | Tap or hold to speak; down opens silent drafts |
-| Silent Drafts | Up/down moves the cursor; tap reviews; down after the last draft opens positions |
-| Positions | Select Close 50% or Flatten All, then tap to review |
-| Voice Intent | Release or tap to transcribe and review |
-| Confirmation | Tap signs and sends; down cancels and opens positions |
-| Receipt | Actual order and Discord outcomes; returns to the feed after three seconds |
-
-Double-tap calls the system exit flow with `shutDownPageContainer(1)`. The contextual menu exposes Voice, Drafts, Positions and Flatten All. The display uses three text containers, a single event capture container, 120ms coalescing and serialized display writes. Only entering or leaving the bordered confirmation card rebuilds the page.
-
-## Trading and risk
-
-Run `npm run deposit-usdc` to transfer the configured wallet’s HyperEVM Testnet USDC balance to HyperCore Perps. The script prints both HyperEVM balances and requires testnet HYPE in the same wallet for gas.
-
-The client is fixed to `https://api.hyperliquid-testnet.xyz`. It reads `allMids`, `metaAndAssetCtxs`, `clearinghouseState` and `openOrders`. Mark prices come from `metaAndAssetCtxs`; mid prices are stored separately. Signed orders use IOC limits with a 1% price buffer, asset-specific size decimals and Hyperliquid's price precision rules.
-
-Risk defaults are $500 per order and 5x leverage. The companion can tighten those limits. The server enforces the asset allowlist, numeric values, cap including the IOC buffer, leverage, an expiring one-time draft token, and `physicalTapConfirmed === true`. Tokens expire after 120 seconds. Changed risk limits invalidate pending drafts. Closing orders are reduce-only and recheck the live position. Larger reductions split into capped orders while preserving the exact asset lot total. Trades refresh market data before execution. A zero Testnet balance produces a faucet instruction and no fabricated order ID.
-
-Order and Discord writes return separate outcomes in one receipt. If an order outcome is unknown, query open orders and account state before retrying. A message delivery error preserves the actual trading result. Structured audit events stream to the companion and append to the local `artifacts/audit.ndjson` file.
-
-## Verify and package
+## Verify and pack
 
 ```sh
 npm test
 npm run verify:api
+npm run verify:flow
 npm run build
 npm run pack
 ```
 
-`verify:api` writes live prices and the account response to `artifacts/api-live.json`. `verify:flow` checks pairing, CORS, cap, leverage and token reuse against the local backend. Its execution probe is restricted to a zero-equity Testnet wallet and verifies the faucet response.
+`verify:api` records five live markets and signed balances. `verify:flow` sends a 0.01 ETH market buy, places and cancels a 0.01 ETH limit buy, and posts receipts to the configured Discord channel. Use a funded Testnet account with zero open ETH orders. The build produces [signaltap-0.1.0.ehpk](artifacts/signaltap-0.1.0.ehpk) for Even App 2.2.10 or later.
 
-Install and launch the official simulator, then run the automation:
+With `npm run dev` running, start a fresh simulator session. Run the last command in a second terminal.
 
 ```sh
 npm install -g @evenrealities/evenhub-simulator@0.9.5
@@ -97,14 +76,6 @@ evenhub-simulator http://localhost:5173 --automation-port 9898
 npm run verify:simulator
 ```
 
-Start the simulator with a fresh app session. The script checks ping, lit pixel ratios, draft selection, the continuous confirmation border, cancellation, positions, the acknowledged root exit request, and console errors. Raw RGBA screenshots and black-background previews are saved in `artifacts/`. Simulator 0.9.5 clears its framebuffer on shutdown; its HTTP capture does not render the glasses' native exit confirmation layer. The verification report records that hardware-only check separately.
+The run captured four 576x288 frames and recorded zero console errors. [Feed](artifacts/01_feed_preview.png) · [Drafts](artifacts/02_drafts_preview.png) · [Tap to Sign](artifacts/03_confirm_gate_preview.png) · [Balances & Orders](artifacts/04_positions_preview.png)
 
-`npm run pack` builds `artifacts/signaltap-0.1.0.ehpk` with the official CLI. The source manifest carries the requested `min_app_version: 2.0.0` and `min_sdk_version: 0.0.14`. SDK 0.0.16 declares an Even App floor of **2.2.10**, so the CLI stamps that higher floor into the package. Use Even App 2.2.10 or newer.
-
-For a phone installation, set `VITE_API_URL` to your reachable HTTPS backend before building and add that exact origin to the manifest network whitelist. The default packaged backend is localhost for simulator development. The Express listener binds to loopback; expose it through your HTTPS reverse proxy for a phone. Keep the backend private to your own companion session.
-
-## Build and dependencies
-
-Built during the hackathon beginning November 23, 2026. Event routing and microphone handling follow the official [ASR template](https://github.com/even-realities/evenhub-templates/tree/main/asr). The implementation uses the official Even Hub SDK 0.0.16, `@nktkas/hyperliquid`, `viem`, `discord.js` v14, Express and Vite. Third-party licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-MIT License. Copyright 2026 Yan Su.
+SignalTap uses [Binance Spot Testnet REST](https://developers.binance.com/en/docs/products/spot/testnet/rest-api), the Even Hub SDK and discord.js. See [third-party notices](THIRD_PARTY_NOTICES.md).

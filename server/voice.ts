@@ -33,6 +33,8 @@ function voiceProvider() {
   if (cli) return { kind: 'local' as const, cli, model };
 }
 
+export function voiceProviderKind() { return voiceProvider()?.kind; }
+
 export function voiceStatus(): 'configured' | 'setup_required' {
   return voiceProvider() ? 'configured' : 'setup_required';
 }

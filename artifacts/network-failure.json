@@ -1,8 +1,0 @@
-{
-  "checkedAt": "2026-11-23T08:29:08.725463+00:00",
-  "endpoint": "https://api.hyperliquid-testnet.xyz/info",
-  "httpStatus": 504,
-  "responseTimeSeconds": 30.209008,
-  "headers": "HTTP/1.1 200 Connection established\n\nHTTP/1.1 504 Gateway Timeout\nContent-Type: text/html; charset=UTF-8\nContent-Length: 936\nConnection: keep-alive\ndate: Mon, 23 Nov 2026 08:27:48 GMT\nX-Cache: Error from cloudfront\nVia: 1.1 3464e42d6d0da76ba0164e7092b00678.cloudfront.net (CloudFront)\nX-Amz-Cf-Pop: NRT20-P6\nX-Amz-Cf-Id: NO68DGLRXBZgmJU_gQ6977dv627u2drFaUSIEqgs8qbA29HK2fozxg==\n\n",
-  "earlierSuccessArtifact": "api-live.json"
-}

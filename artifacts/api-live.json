@@ -1,58 +1,163 @@
 {
-  "timestamp": "2026-11-23T08:12:55.990Z",
-  "endpoint": "https://api.hyperliquid-testnet.xyz/info",
+  "timestamp": "2026-11-23T11:12:04.615Z",
+  "endpoint": "https://testnet.binance.vision",
+  "clockOffsetMs": 8612,
   "markets": [
     {
-      "coin": "SOL",
-      "asset": 0,
-      "mark": 71.882,
-      "mid": 71.8855,
-      "szDecimals": 2,
-      "maxLeverage": 10,
-      "onlyIsolated": false
+      "coin": "ETH",
+      "symbol": "ETHUSDT",
+      "mark": "1722.67000000",
+      "status": "TRADING",
+      "stepSize": "0.00010000",
+      "minQty": "0.00010000",
+      "maxQty": "9000.00000000",
+      "marketStepSize": "0.00000000",
+      "marketMinQty": "0.00000000",
+      "marketMaxQty": "2823.18581380",
+      "tickSize": "0.01000000",
+      "minPrice": "0.01000000",
+      "maxPrice": "1000000.00000000",
+      "minNotional": "5.00000000",
+      "bidRange": {
+        "down": "0.5",
+        "up": "1.2",
+        "avgPriceMins": 5
+      }
     },
     {
       "coin": "BTC",
-      "asset": 3,
-      "mark": 61189,
-      "mid": 61178,
-      "szDecimals": 5,
-      "maxLeverage": 40,
-      "onlyIsolated": false
+      "symbol": "BTCUSDT",
+      "mark": "61344.21000000",
+      "status": "TRADING",
+      "stepSize": "0.00001000",
+      "minQty": "0.00001000",
+      "maxQty": "9000.00000000",
+      "marketStepSize": "0.00000000",
+      "marketMinQty": "0.00000000",
+      "marketMaxQty": "133.97193096",
+      "tickSize": "0.01000000",
+      "minPrice": "0.01000000",
+      "maxPrice": "1000000.00000000",
+      "minNotional": "5.00000000",
+      "bidRange": {
+        "down": "0.5",
+        "up": "1.2",
+        "avgPriceMins": 5
+      }
     },
     {
-      "coin": "ETH",
-      "asset": 4,
-      "mark": 1719.1,
-      "mid": 1718.65,
-      "szDecimals": 4,
-      "maxLeverage": 25,
-      "onlyIsolated": false
+      "coin": "SOL",
+      "symbol": "SOLUSDT",
+      "mark": "72.21000000",
+      "status": "TRADING",
+      "stepSize": "0.00100000",
+      "minQty": "0.00100000",
+      "maxQty": "90000.00000000",
+      "marketStepSize": "0.00000000",
+      "marketMinQty": "0.00000000",
+      "marketMaxQty": "118956.98734309",
+      "tickSize": "0.01000000",
+      "minPrice": "0.01000000",
+      "maxPrice": "10000.00000000",
+      "minNotional": "5.00000000",
+      "bidRange": {
+        "down": "0.5",
+        "up": "1.2",
+        "avgPriceMins": 5
+      }
     },
     {
-      "coin": "ARB",
-      "asset": 13,
-      "mark": 0.11584,
-      "mid": 0.11547,
-      "szDecimals": 1,
-      "maxLeverage": 10,
-      "onlyIsolated": false
+      "coin": "BNB",
+      "symbol": "BNBUSDT",
+      "mark": "556.27000000",
+      "status": "TRADING",
+      "stepSize": "0.00100000",
+      "minQty": "0.00100000",
+      "maxQty": "900000.00000000",
+      "marketStepSize": "0.00000000",
+      "marketMinQty": "0.00000000",
+      "marketMaxQty": "4907.60017991",
+      "tickSize": "0.01000000",
+      "minPrice": "0.01000000",
+      "maxPrice": "100000.00000000",
+      "minNotional": "5.00000000",
+      "bidRange": {
+        "down": "0.5",
+        "up": "1.2",
+        "avgPriceMins": 5
+      }
     },
     {
-      "coin": "HYPE",
-      "asset": 135,
-      "mark": 63.019,
-      "mid": 63.019,
-      "szDecimals": 2,
-      "maxLeverage": 10,
-      "onlyIsolated": true
+      "coin": "XRP",
+      "symbol": "XRPUSDT",
+      "mark": "0.94040000",
+      "status": "TRADING",
+      "stepSize": "0.10000000",
+      "minQty": "0.10000000",
+      "maxQty": "9222449.00000000",
+      "marketStepSize": "0.00000000",
+      "marketMinQty": "0.00000000",
+      "marketMaxQty": "3722691.23974895",
+      "tickSize": "0.00010000",
+      "minPrice": "0.00010000",
+      "maxPrice": "10000.00000000",
+      "minNotional": "5.00000000",
+      "bidRange": {
+        "down": "0.5",
+        "up": "1.2",
+        "avgPriceMins": 5
+      }
     }
   ],
   "account": {
     "status": "connected",
-    "address": "0xC5aBc5D3E4f23c17C7028C7d5bc747Dd064fBf59",
-    "equity": 0,
-    "positions": [],
+    "equity": 74232.6397,
+    "usdt": {
+      "free": "9982.74660000",
+      "locked": "0.00000000"
+    },
+    "positions": [
+      {
+        "coin": "ETH",
+        "qty": "1.01",
+        "free": "1.01000000",
+        "locked": "0.00000000",
+        "mark": "1722.67000000",
+        "valueUsd": 1739.8967
+      },
+      {
+        "coin": "BTC",
+        "qty": "1",
+        "free": "1.00000000",
+        "locked": "0.00000000",
+        "mark": "61344.21000000",
+        "valueUsd": 61344.21
+      },
+      {
+        "coin": "SOL",
+        "qty": "4",
+        "free": "4.00000000",
+        "locked": "0.00000000",
+        "mark": "72.21000000",
+        "valueUsd": 288.84
+      },
+      {
+        "coin": "BNB",
+        "qty": "1",
+        "free": "1.00000000",
+        "locked": "0.00000000",
+        "mark": "556.27000000",
+        "valueUsd": 556.27
+      },
+      {
+        "coin": "XRP",
+        "qty": "341",
+        "free": "341.00000000",
+        "locked": "0.00000000",
+        "mark": "0.94040000",
+        "valueUsd": 320.6764
+      }
+    ],
     "openOrders": []
   }
 }

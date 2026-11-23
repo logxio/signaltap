@@ -1,11 +1,12 @@
 import 'dotenv/config';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 const base = process.env.SIMULATOR_URL || 'http://127.0.0.1:9898';
 const backend = process.env.BACKEND_URL || `http://127.0.0.1:${process.env.PORT || 8787}`;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-const report = { timestamp: new Date().toISOString(), simulator: base, frames: [], assertions: [] };
+const report = { timestamp: new Date().toISOString(), simulator: base, version: '0.9.5', frames: [], assertions: [] };
 async function request(path, options = {}) {
   const r = await fetch(base + path, { ...options, signal: AbortSignal.timeout(10000) });
   assert(r.ok, `${path} returned ${r.status}`); return r;
@@ -37,7 +38,11 @@ async function frame(filename, gate = false, allowBlank = false) {
     assert(border > 500, `Confirmation card must have a continuous high-contrast top border; got ${border}`);
     report.assertions.push(`confirmation border: ${border} lit pixels`);
   }
-  await writeFile(`artifacts/${filename}`, buffer); report.frames.push({ filename, brightRatio });
+  const sha256 = createHash('sha256').update(buffer).digest('hex');
+  assert(!report.frames.some(frame => frame.sha256 === sha256), `${filename} repeated an earlier framebuffer`);
+  await writeFile(`artifacts/${filename}`, buffer);
+  report.frames.push({ filename, width: png.width, height: png.height, brightRatio, sha256 });
+  if (allowBlank) return;
   const preview = PNG.sync.read(buffer);
   for (let i = 0; i < preview.data.length; i += 4) { const a = preview.data[i + 3] / 255; for (let j = 0; j < 3; j++) preview.data[i + j] = Math.round(preview.data[i + j] * a); preview.data[i + 3] = 255; }
   await writeFile(`artifacts/${filename.replace('.png', '_preview.png')}`, PNG.sync.write(preview));
@@ -45,15 +50,22 @@ async function frame(filename, gate = false, allowBlank = false) {
 try {
 await mkdir('artifacts', { recursive: true });
 assert.equal(await (await request('/api/ping')).text(), 'pong'); report.assertions.push('official simulator ping: pong');
+let liveState;
 await waitFor(async () => {
   const r = await fetch(backend + '/api/state'); const s = await r.json();
-  return s.marketStatus === 'connected' && ['ETH', 'BTC', 'SOL', 'HYPE'].every(c => s.markets.some(m => m.coin === c && m.mark > 0));
-}, 'live Testnet markets');
+  if (s.infoUrl !== 'https://testnet.binance.vision' || s.marketStatus !== 'connected' || s.discordStatus !== 'connected' ||
+      s.account?.status !== 'connected' || !(s.account.equity > 0) || s.accountError ||
+      !['ETH', 'BTC', 'SOL', 'BNB', 'XRP'].every(c => s.markets.some(m => m.coin === c && Number(m.mark) > 0))) return false;
+  liveState = s;
+  return true;
+}, 'live Binance Spot Testnet account and Discord Gateway');
+report.account = { endpoint: liveState.infoUrl, equityUsd: liveState.account.equity, usdt: liveState.account.usdt, holdings: liveState.account.positions, openOrders: liveState.account.openOrders };
 await sleep(800);
 await frame('01_feed.png');
 await input('down', 'signaltap.view drafts'); await frame('02_drafts.png');
 await input('click', 'signaltap.view confirm'); await frame('03_confirm_gate.png', true);
 await input('down', 'signaltap.view positions'); await frame('04_positions.png');
+await writeFile('artifacts/06_companion.png', Buffer.from(await (await request('/api/screenshot/webview')).arrayBuffer()));
 // Return to the root feed before checking the system exit confirmation.
 await input('down'); await input('down', 'signaltap.view feed');
 await input('double_click', 'signaltap.exit acknowledged mode=1 accepted=true'); await frame('05_exit_request.png', false, true);
@@ -65,7 +77,6 @@ await writeFile('artifacts/simulator-console.json', JSON.stringify(entries, null
 assert.deepEqual(errors, [], `Console errors: ${JSON.stringify(errors)}`);
 report.assertions.push('feed → drafts → bordered confirmation → cancel → positions → root exit');
 report.assertions.push('zero console errors, uncaught exceptions and failed fetches');
-await writeFile('artifacts/06_companion.png', Buffer.from(await (await request('/api/screenshot/webview')).arrayBuffer()));
 report.applicationChecksPassed = true;
 report.hardwareExitDialogVerified = false;
 await writeFile('artifacts/simulator-verification.json', JSON.stringify(report, null, 2));
@@ -74,7 +85,10 @@ console.log(JSON.stringify(report, null, 2));
 } catch (error) {
   report.applicationChecksPassed = false;
   report.failure = error.message;
-  try { await frame('00_blocked_feed.png', false, true); } catch (captureError) { report.captureError = captureError.message; }
+  try {
+    const failed = Buffer.from(await (await request('/api/screenshot/glasses')).arrayBuffer());
+    await writeFile('artifacts/00_blocked_feed.png', failed);
+  } catch (captureError) { report.captureError = captureError.message; }
   try { await writeFile('artifacts/simulator-console.json', JSON.stringify(await consoleEntries(), null, 2)); } catch (consoleError) { report.consoleError = consoleError.message; }
   await writeFile('artifacts/simulator-verification.json', JSON.stringify(report, null, 2));
   console.error(JSON.stringify(report, null, 2)); process.exitCode = 1;

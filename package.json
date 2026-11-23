@@ -9,8 +9,6 @@
     "dev:server": "tsx watch server/index.ts",
     "build": "tsc --noEmit && vite build",
     "test": "tsx --test tests/*.test.ts",
-    "gen-wallet": "tsx scripts/gen-wallet.ts",
-    "deposit-usdc": "tsx scripts/deposit-usdc.ts",
     "verify:api": "tsx scripts/verify-api.ts",
     "verify:simulator": "node scripts/verify_simulator.mjs",
     "pack": "npm run build && node scripts/pack.mjs",
@@ -18,12 +16,10 @@
   },
   "dependencies": {
     "@evenrealities/even_hub_sdk": "0.0.16",
-    "@nktkas/hyperliquid": "0.33.3",
     "cors": "^2.8.5",
     "discord.js": "^14.0.0",
     "dotenv": "^17.0.0",
-    "express": "^5.0.0",
-    "viem": "2.58.4"
+    "express": "^5.0.0"
   },
   "devDependencies": {
     "@evenrealities/evenhub-cli": "^0.2.0",

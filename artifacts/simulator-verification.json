@@ -1,15 +1,106 @@
 {
-  "timestamp": "2026-11-23T08:31:33.697Z",
+  "timestamp": "2026-11-23T11:11:23.499Z",
   "simulator": "http://127.0.0.1:9898",
+  "version": "0.9.5",
   "frames": [
     {
-      "filename": "00_blocked_feed.png",
-      "brightRatio": 0.03132836612654321
+      "filename": "01_feed.png",
+      "width": 576,
+      "height": 288,
+      "brightRatio": 0.01913941936728395,
+      "sha256": "8e6a30b54c732721f526b2417beb3a177b30dd17058f643a879d7eafbd9b6463"
+    },
+    {
+      "filename": "02_drafts.png",
+      "width": 576,
+      "height": 288,
+      "brightRatio": 0.016432773919753087,
+      "sha256": "7d33a24c7902b487598bfc668d89298a98b03fb39bbf371d8be5c4276c2711f7"
+    },
+    {
+      "filename": "03_confirm_gate.png",
+      "width": 576,
+      "height": 288,
+      "brightRatio": 0.0400390625,
+      "sha256": "942e5684bf01238071bc50a9746375080019923d2b99732393c01b1cc5d6b3b9"
+    },
+    {
+      "filename": "04_positions.png",
+      "width": 576,
+      "height": 288,
+      "brightRatio": 0.024703414351851853,
+      "sha256": "23654382c796ed77cea41d4134472856be4854946141b68492bb42ec73214e25"
+    },
+    {
+      "filename": "05_exit_request.png",
+      "width": 576,
+      "height": 288,
+      "brightRatio": 0,
+      "sha256": "d032588b13c17158c485d0b2bf857d8bab26eee02e96e18813d61fb3b1859daa"
     }
   ],
   "assertions": [
-    "official simulator ping: pong"
+    "official simulator ping: pong",
+    "confirmation border: 560 lit pixels",
+    "root double-click: official SDK shutDownPageContainer(1) acknowledged true",
+    "feed → drafts → bordered confirmation → cancel → positions → root exit",
+    "zero console errors, uncaught exceptions and failed fetches"
   ],
-  "applicationChecksPassed": false,
-  "failure": "Timed out: live Testnet markets"
+  "account": {
+    "endpoint": "https://testnet.binance.vision",
+    "equityUsd": 74221.6913,
+    "usdt": {
+      "free": "9982.74660000",
+      "locked": "0.00000000"
+    },
+    "holdings": [
+      {
+        "coin": "ETH",
+        "qty": "1.01",
+        "free": "1.01000000",
+        "locked": "0.00000000",
+        "mark": "1722.83000000",
+        "valueUsd": 1740.0583
+      },
+      {
+        "coin": "BTC",
+        "qty": "1",
+        "free": "1.00000000",
+        "locked": "0.00000000",
+        "mark": "61333.18000000",
+        "valueUsd": 61333.18
+      },
+      {
+        "coin": "SOL",
+        "qty": "4",
+        "free": "4.00000000",
+        "locked": "0.00000000",
+        "mark": "72.19000000",
+        "valueUsd": 288.76
+      },
+      {
+        "coin": "BNB",
+        "qty": "1",
+        "free": "1.00000000",
+        "locked": "0.00000000",
+        "mark": "556.27000000",
+        "valueUsd": 556.27
+      },
+      {
+        "coin": "XRP",
+        "qty": "341",
+        "free": "341.00000000",
+        "locked": "0.00000000",
+        "mark": "0.94040000",
+        "valueUsd": 320.6764
+      }
+    ],
+    "openOrders": []
+  },
+  "nativeExitDialog": {
+    "status": "requires_hardware",
+    "reason": "Official simulator 0.9.5 clears the framebuffer for shutdown and does not render the glasses system confirmation layer."
+  },
+  "applicationChecksPassed": true,
+  "hardwareExitDialogVerified": false
 }

@@ -1,71 +1,95 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, Client, EmbedBuilder, Events, GatewayIntentBits } from 'discord.js';
-import type { Coin, Receipt, Signal } from './types';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, Client, EmbedBuilder, Events, GatewayIntentBits, MessageFlags, type MessageCreateOptions } from 'discord.js';
 import { coinIn, signalFrom } from './intent';
-export interface MessagingAdapter {
-  status: string;
-  start(): Promise<void>;
-  receipt(signal: Signal | undefined, text: string | undefined, receipt: Receipt): Promise<Receipt['discord']>;
-}
-export class DiscordAdapter implements MessagingAdapter {
+import type { Coin, Receipt, Signal } from './types';
+
+type Control = 'cancel' | 'sell' | 'audit';
+export class DiscordAdapter {
   status = 'setup_required';
   private client?: Client;
+  private readonly channelId = process.env.DISCORD_CHANNEL_ID;
   private operatorId = process.env.DISCORD_OPERATOR_ID;
-  private actions = new Map<string, { coin: Coin; orderId: number; expires: number }>();
-  constructor(private onSignal: (signal: Signal) => void, private onAction: (action: 'cancel' | 'close', coin: Coin, orderId: number) => Promise<unknown>, private audit: (event: string, data: unknown) => void) {}
+  private actions = new Map<string, { coin?: Coin; orderId?: number; expires: number; receipt: Receipt; used: Set<Control> }>();
+  constructor(private onSignal: (signal: Signal) => void, private onAction: (action: 'cancel' | 'sell', coin: Coin, orderId?: number) => string, private audit: (event: string, data: unknown) => void) {}
+
   async start() {
-    if (!process.env.DISCORD_BOT_TOKEN || !process.env.DISCORD_CHANNEL_ID) return;
+    const token = process.env.DISCORD_BOT_TOKEN;
+    if (!token || !this.channelId) return;
     this.status = 'connecting';
     this.client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
     this.client.once(Events.ClientReady, async client => {
-      this.status = 'connected'; this.audit('discord.connected', { username: client.user.username });
-      try { const app = await client.application.fetch(); this.operatorId ??= app.owner?.id; } catch (error) { this.audit('discord.owner_error', { error: String(error) }); }
+      this.status = 'connected';
+      this.audit('discord.connected', {});
+      if (!this.operatorId) {
+        try {
+          const owner = (await client.application.fetch()).owner;
+          if (owner && 'username' in owner) this.operatorId = owner.id;
+        } catch { this.audit('discord.owner_error', { error: 'Discord application owner lookup failed.' }); }
+      }
     });
-    this.client.on(Events.Error, error => { this.status = 'error'; this.audit('discord.error', { error: error.message }); });
+    this.client.on(Events.Error, () => { this.status = 'error'; this.audit('discord.error', { error: 'Discord Gateway connection error.' }); });
     this.client.on(Events.ShardDisconnect, () => { this.status = 'disconnected'; });
+    this.client.on(Events.ShardResume, () => { this.status = 'connected'; });
     this.client.on(Events.MessageCreate, message => {
-      if (message.author.bot || message.channelId !== process.env.DISCORD_CHANNEL_ID || !coinIn(message.content)) return;
-      this.onSignal(signalFrom(message.content, message.author.displayName, 'name' in message.channel ? String(message.channel.name) : message.channelId, 'discord', message.id));
+      if (message.author.bot || message.channelId !== this.channelId || !coinIn(message.content)) return;
+      this.onSignal(signalFrom(message.content, message.author.displayName, 'name' in message.channel ? message.channel.name : 'Alpha', 'discord', message.id));
     });
     this.client.on(Events.InteractionCreate, async interaction => {
       if (!interaction.isButton() || !interaction.customId.startsWith('st:')) return;
+      const respond = (content: string) => interaction.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
       try {
-        if (interaction.channelId !== process.env.DISCORD_CHANNEL_ID || !this.operatorId || interaction.user.id !== this.operatorId) { await interaction.reply({ content: 'Only the configured wallet operator can use these controls.', ephemeral: true }); return; }
+        if (interaction.channelId !== this.channelId || interaction.user.id !== this.operatorId) {
+          await respond('These controls belong to the configured operator.'); return;
+        }
         const [, action, token] = interaction.customId.split(':');
         const target = this.actions.get(token);
-        if (!target || target.expires <= Date.now()) { await interaction.reply({ content: 'Control expired or already used. Open a new position confirmation.', ephemeral: true }); return; }
-        this.actions.delete(token);
-        await interaction.deferReply({ ephemeral: true });
-        const result = await this.onAction(action === 'cancel' ? 'cancel' : 'close', target.coin, target.orderId);
-        this.audit('discord.button', { action, result });
-        await interaction.editReply({ content: JSON.stringify(result).slice(0, 1800), allowedMentions: { parse: [] } });
-      } catch (error) {
-        this.audit('discord.button_error', { error: String(error) });
-        const content = `Action result: ${String(error).slice(0, 1500)}`;
-        if (interaction.deferred) await interaction.editReply(content).catch(e => this.audit('discord.reply_error', { error: String(e) }));
-        else await interaction.reply({ content, ephemeral: true }).catch(e => this.audit('discord.reply_error', { error: String(e) }));
-      }
+        if (!target || target.expires <= Date.now()) { await respond('This control expired.'); return; }
+        if (action === 'audit') {
+          const rows = target.receipt.orders.map(o => `${o.symbol} ${o.status} · order ${o.orderId ?? 'unavailable'}${o.error ? ` · ${o.error}` : ''}`);
+          await respond([`Receipt ${target.receipt.id}`, `Result ${target.receipt.status}`, ...rows].join('\n').slice(0, 1950)); return;
+        }
+        if (!target.coin || (action !== 'cancel' && action !== 'sell') || (action === 'cancel' && target.orderId === undefined)) return;
+        if (target.used.has(action)) { await respond('This control was already used.'); return; }
+        target.used.add(action);
+        const id = this.onAction(action, target.coin, action === 'cancel' ? target.orderId : undefined);
+        this.audit('discord.button', { action, requestId: id });
+        await respond('Open Drafts in SignalTap and tap to review this request.');
+      } catch { this.audit('discord.button_error', { error: 'Discord control could not be completed.' }); }
     });
-    try { await this.client.login(process.env.DISCORD_BOT_TOKEN); } catch (error) { this.status = 'error'; this.audit('discord.login_error', { error: String(error) }); }
+    try { await this.client.login(token); }
+    catch { this.status = 'error'; this.audit('discord.login_error', { error: 'Discord Gateway login failed. Check the token and Message Content Intent.' }); }
   }
-  async receipt(signal: Signal | undefined, text: string | undefined, receipt: Receipt): Promise<Receipt['discord']> {
-    if (!this.client?.isReady()) return { status: 'setup_required' };
-    if (!signal?.messageId || signal.source !== 'discord') return { status: 'no_source_message' };
+
+  async postReceipt(signal: Signal | undefined, text: string | undefined, receipt: Receipt): Promise<Receipt['discord']> {
+    if (!this.client || !this.channelId) return { status: 'setup_required' };
     try {
-      const channel = await this.client.channels.fetch(process.env.DISCORD_CHANNEL_ID!);
-      if (!channel?.isTextBased() || !('messages' in channel)) throw new Error('Alpha channel is unavailable.');
-      const original = await channel.messages.fetch(signal.messageId);
-      const embed = new EmbedBuilder().setTitle('SignalTap · Testnet receipt').setColor(0x87bcb1).setTimestamp().setDescription(receipt.orders.length ? receipt.orders.map(o => `${o.coin} · ${o.status}\nOrder ${o.orderId ?? 'unavailable'} · Avg ${o.averagePrice ?? 'unavailable'}${o.error ? `\n${o.error}` : ''}`).join('\n') : 'Reply confirmed').addFields({ name: 'Risk', value: 'CAP OK · physical confirmation checked' }, { name: 'Receipt', value: receipt.id });
-      const components: ActionRowBuilder<ButtonBuilder>[] = [];
-      const order = receipt.orders.find(o => o.orderId !== undefined && (o.status === 'filled' || o.status === 'resting'));
-      if (order?.orderId !== undefined) {
-        for (const [key, value] of this.actions) if (value.expires <= Date.now()) this.actions.delete(key);
-        const cancelToken = crypto.randomUUID(), closeToken = crypto.randomUUID();
-        this.actions.set(cancelToken, { coin: order.coin, orderId: order.orderId, expires: Date.now() + 600000 });
-        this.actions.set(closeToken, { coin: order.coin, orderId: order.orderId, expires: Date.now() + 600000 });
-        components.push(new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(`st:cancel:${cancelToken}`).setLabel('Cancel Order').setStyle(ButtonStyle.Secondary).setDisabled(order.status !== 'resting'), new ButtonBuilder().setCustomId(`st:close:${closeToken}`).setLabel('Close 50%').setStyle(ButtonStyle.Secondary)));
-      }
-      const sent = await original.reply({ content: text?.slice(0, 1800), embeds: [embed], components, allowedMentions: { parse: [], repliedUser: false } });
+      const channel = await this.client.channels.fetch(this.channelId);
+      if (!channel?.isSendable()) throw new Error('Discord channel cannot receive messages.');
+      const orders = receipt.orders.map(o => `${o.symbol} · ${o.status} · #${o.orderId ?? 'pending'}${o.avgFillPrice ? ` · avg $${o.avgFillPrice}` : ''}${o.error ? `\n${o.error}` : ''}`);
+      const embed = new EmbedBuilder().setTitle('SignalTap | Binance Spot Testnet').setColor(0x87bcb1).setTimestamp()
+        .setDescription((orders.join('\n') || receipt.error || 'Reply confirmed').slice(0, 4000))
+        .addFields({ name: 'Result', value: receipt.status, inline: true }, { name: 'Confirmation', value: 'Single-use tap', inline: true }, { name: 'Audit ID', value: receipt.id });
+      const resting = receipt.orders.find(o => o.status === 'NEW' || o.status === 'PARTIALLY_FILLED');
+      const coin = resting?.coin ?? receipt.orders[0]?.coin ?? signal?.coin;
+      for (const [id, action] of this.actions) if (action.expires <= Date.now()) this.actions.delete(id);
+      const token = crypto.randomUUID();
+      const button = (action: Control, label: string, disabled = false) => new ButtonBuilder()
+        .setCustomId(`st:${action}:${token}`).setLabel(label).setStyle(ButtonStyle.Secondary).setDisabled(disabled);
+      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+        button('cancel', 'Cancel Order', resting?.orderId === undefined),
+        button('sell', 'Sell 50%', !coin),
+        button('audit', 'Audit Log'),
+      );
+      const payload: MessageCreateOptions = {
+        content: text?.slice(0, 1800), embeds: [embed], components: [row],
+        allowedMentions: { parse: [], repliedUser: false },
+        ...(signal?.source === 'discord' && signal.messageId ? { reply: { messageReference: signal.messageId, failIfNotExists: false } } : {}),
+      };
+      const sent = await channel.send(payload);
+      this.actions.set(token, { coin, orderId: resting?.orderId, receipt, expires: Date.now() + 600000, used: new Set() });
       return { status: 'sent', messageId: sent.id, url: sent.url };
-    } catch (error) { return { status: 'error', error: String(error) }; }
+    } catch (error) {
+      const code = (error as { code?: unknown })?.code;
+      return { status: 'error', error: typeof code === 'number' ? `Discord API error ${code}.` : 'Discord could not confirm receipt delivery.' };
+    }
   }
 }

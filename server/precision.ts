@@ -1,26 +1,58 @@
-export function formatSize(size: number, szDecimals: number): string {
-  if (!Number.isFinite(size) || size <= 0 || !Number.isInteger(szDecimals) || szDecimals < 0 || szDecimals > 6) throw new Error('Invalid order size or precision.');
-  const factor = 10 ** szDecimals;
-  const value = Math.floor(size * factor + 1e-9) / factor;
-  if (value <= 0) throw new Error('Size is below the asset lot size.');
-  return value.toFixed(szDecimals).replace(/\.?0+$/, match => match.startsWith('.') ? '' : match).replace(/(\.\d*?)0+$/, '$1');
+type Decimal = string | number;
+function parts(value: Decimal): [bigint, number] {
+  const text = String(value);
+  if (text.length > 100 || !/^\d+(?:\.\d+)?$/.test(text)) throw new Error('Invalid decimal.');
+  const [whole, fraction = ''] = text.split('.');
+  return [BigInt(whole + fraction), fraction.length];
 }
-export function formatPrice(price: number, szDecimals: number): string {
-  if (!Number.isFinite(price) || price <= 0) throw new Error('Invalid price.');
-  const decimals = Math.max(0, Math.min(6 - szDecimals, 4 - Math.floor(Math.log10(price))));
-  const factor = 10 ** decimals;
-  const rounded = Math.round(price * factor + 1e-9) / factor;
-  if (rounded <= 0) throw new Error('Price is below the tick size.');
-  return String(rounded);
+function format(units: bigint, scale: number): string {
+  if (!scale) return units.toString();
+  const text = units.toString().padStart(scale + 1, '0');
+  return `${text.slice(0, -scale)}.${text.slice(-scale)}`.replace(/0+$/, '').replace(/\.$/, '');
 }
-export function splitSizeForCap(size: number, price: number, szDecimals: number, cap: number): string[] {
-  if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(cap) || cap <= 0) throw new Error('Invalid reduction price or cap.');
-  const factor = 10 ** szDecimals;
-  let remaining = Math.round(Number(formatSize(size, szDecimals)) * factor);
-  const perOrder = Math.floor(cap / price * factor);
-  if (perOrder < 1) throw new Error('Order cap is below one asset lot.');
-  if (Math.ceil(remaining / perOrder) > 100) throw new Error('This reduction exceeds 100 orders. Choose a smaller close percentage.');
-  const chunks: string[] = [];
-  while (remaining > 0) { const lots = Math.min(remaining, perOrder); chunks.push(formatSize(lots / factor, szDecimals)); remaining -= lots; }
-  return chunks;
+function align(a: Decimal, b: Decimal): [bigint, bigint, number] {
+  const [x, sx] = parts(a), [y, sy] = parts(b);
+  const scale = Math.max(sx, sy);
+  return [x * 10n ** BigInt(scale - sx), y * 10n ** BigInt(scale - sy), scale];
+}
+export function compare(a: Decimal, b: Decimal) {
+  const [x, y] = align(a, b);
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+export function add(a: Decimal, b: Decimal) {
+  const [x, y, scale] = align(a, b);
+  return format(x + y, scale);
+}
+export function multiply(a: Decimal, b: Decimal) {
+  const [x, sx] = parts(a), [y, sy] = parts(b);
+  return format(x * y, sx + sy);
+}
+export function divide(a: Decimal, b: Decimal, places = 12) {
+  const [x, y] = align(a, b);
+  return format(x * 10n ** BigInt(places) / y, places);
+}
+export function snap(value: Decimal, increment: Decimal, round: 'down' | 'up' = 'down') {
+  const [x, step, scale] = align(value, increment);
+  if (step === 0n) throw new Error('Invalid increment.');
+  return format((round === 'up' ? (x + step - 1n) / step : x / step) * step, scale);
+}
+export function commonStep(a: Decimal, b: Decimal) {
+  const [x, y, scale] = align(a, b);
+  if (!y) return format(x, scale);
+  let left = x, right = y;
+  while (right) [left, right] = [right, left % right];
+  return format(x / left * y, scale);
+}
+export function splitSizeForCap(qty: string, step: string, minQty: string, price: string, cap: number, minNotional: string): string[] {
+  const lotValue = multiply(step, price);
+  const perOrder = BigInt(divide(cap, lotValue, 0));
+  if (perOrder === 0n) throw new Error('Order cap is below one lot.');
+  const total = BigInt(divide(qty, step, 0));
+  if (!total) return [];
+  const count = (total + perOrder - 1n) / perOrder;
+  if (count > 100n) throw new Error('This reduction exceeds 100 orders. Choose a smaller percentage.');
+  const base = total / count, remainder = total % count;
+  const smallest = multiply(base.toString(), step);
+  if (compare(smallest, minQty) < 0 || compare(multiply(smallest, price), minNotional) < 0) return [];
+  return Array.from({ length: Number(count) }, (_, i) => multiply((base + (BigInt(i) < remainder ? 1n : 0n)).toString(), step));
 }

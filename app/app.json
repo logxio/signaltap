@@ -13,7 +13,7 @@
     },
     {
       "name": "network",
-      "desc": "Connect to your SignalTap backend for Discord signals and Hyperliquid Testnet trading.",
+      "desc": "Connect to your SignalTap backend for Discord signals and Binance Spot Testnet trading.",
       "whitelist": [
         "http://localhost:8787",
         "http://localhost:8788",

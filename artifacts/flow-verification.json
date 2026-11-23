@@ -1,0 +1,126 @@
+{
+  "timestamp": "2026-11-23T11:08:06.271Z",
+  "endpoint": "https://testnet.binance.vision",
+  "tests": [
+    "companion origin, pairing, session ownership, physical tap, revoked token, $500 cap, coin allowlist, Spot 1x and minimum lot",
+    "offline PCM transcription produces a Spot intent without an execution token",
+    "MARKET BUY filled 0.01 ETH; consumed tap token rejected on replay",
+    "LIMIT BUY rested at 1466.53 USDT and its DELETE returned CANCELED",
+    "Discord REST readback verified direct rich embeds, zero source reference, and all three interactive buttons"
+  ],
+  "voice": {
+    "transcript": "By 0.05 ETH and reply in.",
+    "intent": {
+      "action": "trade",
+      "side": "BUY",
+      "coin": "ETH",
+      "qty": "0.05",
+      "type": "MARKET",
+      "reply": "in."
+    },
+    "provider": "whisper.cpp (local)"
+  },
+  "market": {
+    "id": "4e3ab77f-7103-4c74-8fc3-36aa5a24be73",
+    "timestamp": 1795432088071,
+    "status": "complete",
+    "orders": [
+      {
+        "coin": "ETH",
+        "symbol": "ETHUSDT",
+        "status": "FILLED",
+        "orderId": 11816517,
+        "executedQty": "0.01000000",
+        "avgFillPrice": "1725.34"
+      }
+    ],
+    "discord": {
+      "status": "sent",
+      "messageId": "1574381068822388737"
+    }
+  },
+  "limit": {
+    "id": "fdb622d7-1960-4392-8451-2b8cd2b06274",
+    "timestamp": 1795432089327,
+    "status": "complete",
+    "orders": [
+      {
+        "coin": "ETH",
+        "symbol": "ETHUSDT",
+        "status": "NEW",
+        "orderId": 11816518,
+        "executedQty": "0.00000000"
+      }
+    ],
+    "discord": {
+      "status": "sent",
+      "messageId": "1574381073159295091"
+    }
+  },
+  "cancellation": {
+    "id": "fe05f65b-0cc9-4450-9f6c-6d8040968641",
+    "timestamp": 1795432090545,
+    "status": "complete",
+    "orders": [
+      {
+        "coin": "ETH",
+        "symbol": "ETHUSDT",
+        "status": "CANCELED",
+        "orderId": 11816518,
+        "executedQty": "0.00000000"
+      }
+    ],
+    "discord": {
+      "status": "sent",
+      "messageId": "1574381077475229767"
+    }
+  },
+  "discord": [
+    {
+      "server": "SignalTap Alpha",
+      "channel": "常规",
+      "messageId": "1574381068822388737",
+      "embed": "SignalTap | Binance Spot Testnet",
+      "buttons": [
+        {
+          "label": "Cancel Order",
+          "type": 2,
+          "disabled": true
+        },
+        {
+          "label": "Sell 50%",
+          "type": 2,
+          "disabled": false
+        },
+        {
+          "label": "Audit Log",
+          "type": 2,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "server": "SignalTap Alpha",
+      "channel": "常规",
+      "messageId": "1574381073159295091",
+      "embed": "SignalTap | Binance Spot Testnet",
+      "buttons": [
+        {
+          "label": "Cancel Order",
+          "type": 2,
+          "disabled": false
+        },
+        {
+          "label": "Sell 50%",
+          "type": 2,
+          "disabled": false
+        },
+        {
+          "label": "Audit Log",
+          "type": 2,
+          "disabled": false
+        }
+      ]
+    }
+  ]
+}
