@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { parseIntent, quickDrafts, signalFrom } from '../server/intent';
 for (const [input, expected] of [
   ["long 0.1 eth 3x and reply alex i'm in", { action: 'trade', coin: 'ETH', side: 'long', size: 0.1, leverage: 3, reply: "i'm in" }],
+  ['Long 0.1 ETH3X, and reply Alex, I am in.', { action: 'trade', coin: 'ETH', side: 'long', size: 0.1, leverage: 3, reply: 'I am in.' }],
+  ['Long 0.1 ETH3X.', { action: 'trade', coin: 'ETH', side: 'long', size: 0.1, leverage: 3, reply: undefined }],
   ['short 0.01 btc 2x', { action: 'trade', coin: 'BTC', side: 'short', size: 0.01, leverage: 2, reply: undefined }],
   ['close 50% eth', { action: 'close', coin: 'ETH', closePercent: 50, reply: undefined }],
   ['reply watching 3200', { action: 'reply', reply: 'watching 3200' }],

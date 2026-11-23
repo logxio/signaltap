@@ -9,11 +9,12 @@ export function parseIntent(input: string, contextCoin?: Coin): Intent {
   if (replyAt) {
     reply = text.slice(replyAt.index + replyAt[0].length).trim().replace(/^to\s+\S+\s+/i, '').replace(/^["']|["']$/g, '');
     // A named addressee is outside the message when followed by an explicit first-person response.
-    reply = reply.replace(/^[a-z][\w.-]*\s+(?=i(?:'m|\s+am|\s+will|\s+am\b))/i, '');
+    reply = reply.replace(/^[a-z][\w.-]*,?\s+(?=i(?:'m\b|\s+(?:am|will)\b))/i, '');
     if (!reply) throw new Error('Reply text is empty.');
-    command = text.slice(0, replyAt.index).trim();
+    command = text.slice(0, replyAt.index).trim().replace(/,$/, '').trimEnd();
     if (!command) return { action: 'reply', reply };
   }
+  command = command.replace(/\.$/, '');
   if (/^(?:flatten\s+all|close\s+all(?:\s+positions)?)$/i.test(command)) return { action: 'flatten', reply };
   const close = /^(?:close|reduce)\s+(\d+(?:\.\d+)?)\s*%\s*([a-z]+)?$/i.exec(command);
   if (close) {
@@ -23,7 +24,7 @@ export function parseIntent(input: string, contextCoin?: Coin): Intent {
     if (closePercent <= 0 || closePercent > 100) throw new Error('Close percentage must be between 0 and 100.');
     return { action: 'close', coin, closePercent, reply };
   }
-  const trade = /^(long|short|buy|sell)\s+(\d+(?:\.\d+)?)\s+([a-z]+)(?:\s+(\d+)\s*x)?$/i.exec(command);
+  const trade = /^(long|short|buy|sell)\s+(\d+(?:\.\d+)?)\s+([a-z]+)(?:\s*(\d+)\s*x)?$/i.exec(command);
   if (!trade) throw new Error('Use: long 0.1 ETH 3x, close 50% ETH, flatten all, or reply Watching 3200.');
   const coin = trade[3].toUpperCase() as Coin;
   if (!COINS.includes(coin)) throw new Error('Choose ETH, BTC, SOL, HYPE or ARB.');

@@ -7,7 +7,7 @@ import { HyperliquidClient, INFO_URL } from './hyperliquid';
 import { RiskGuard } from './risk';
 import { parseIntent, quickDrafts, signalFrom } from './intent';
 import { DiscordAdapter } from './discord';
-import { transcribe } from './voice';
+import { transcribe, voiceStatus } from './voice';
 import type { Draft, Receipt, Signal } from './types';
 const app = express();
 app.use(cors({ origin: '*', methods: ['GET', 'POST', 'OPTIONS'], allowedHeaders: ['Content-Type', 'Authorization'] }));
@@ -65,7 +65,7 @@ let marketError: string | null = null, accountError: string | null = null;
 let account: Awaited<ReturnType<typeof hl.account>> = { status: hl.address ? 'connecting' : 'setup_required', address: hl.address || null, equity: null, positions: [], openOrders: [] };
 function state() {
   if (Date.now() >= pairExpires) { pairingCode = String(randomInt(100000, 1000000)); pairExpires = Date.now() + 600000; }
-  return { pairingCode, pairExpires, infoUrl: INFO_URL, network: 'testnet', marketStatus: marketError ? 'error' : hl.marketAt ? 'connected' : 'connecting', marketError, marketAt: hl.marketAt, markets: hl.markets, account, accountError, discordStatus: discord.status, voiceStatus: process.env.STT_ENDPOINT && process.env.STT_API_KEY ? 'configured' : 'setup_required', risk: { maxNotional: risk.maxNotional, maxLeverage: risk.maxLeverage }, signal: signals[0] ?? null, drafts: quickDrafts(signals[0], hl.markets.find(m => m.coin === (signals[0]?.coin || 'ETH'))?.mark, risk.maxLeverage), receipts };
+  return { pairingCode, pairExpires, infoUrl: INFO_URL, network: 'testnet', marketStatus: marketError ? 'error' : hl.marketAt ? 'connected' : 'connecting', marketError, marketAt: hl.marketAt, markets: hl.markets, account, accountError, discordStatus: discord.status, voiceStatus: voiceStatus(), risk: { maxNotional: risk.maxNotional, maxLeverage: risk.maxLeverage }, signal: signals[0] ?? null, drafts: quickDrafts(signals[0], hl.markets.find(m => m.coin === (signals[0]?.coin || 'ETH'))?.mark, risk.maxLeverage), receipts };
 }
 let refreshing = false, consecutiveFailures = 0;
 async function refresh() {

@@ -10,6 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "tsx --test tests/*.test.ts",
     "gen-wallet": "tsx scripts/gen-wallet.ts",
+    "deposit-usdc": "tsx scripts/deposit-usdc.ts",
     "verify:api": "tsx scripts/verify-api.ts",
     "verify:simulator": "node scripts/verify_simulator.mjs",
     "pack": "npm run build && node scripts/pack.mjs",

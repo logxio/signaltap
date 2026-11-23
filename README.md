@@ -31,6 +31,16 @@ The signal injection console labels its messages as development inputs. Discord 
 
 ### Speak or test a text command
 
+For offline transcription on macOS, install whisper.cpp and download the English tiny model from the project directory:
+
+```sh
+brew install whisper-cpp
+mkdir -p .models
+curl -fL https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin -o .models/ggml-tiny.en.bin
+```
+
+SignalTap uses local Whisper when the HTTP credentials are incomplete. Set `STT_PROVIDER=local` to select it explicitly. `WHISPER_CLI_PATH` and `WHISPER_MODEL_PATH` override the default paths.
+
 For a Whisper-compatible transcription service, set `STT_ENDPOINT` to its full audio transcription URL, `STT_API_KEY`, and optionally `STT_MODEL`. For Deepgram, set `STT_PROVIDER=deepgram` and the full listen URL as `STT_ENDPOINT`. Credentials stay on the backend. G2 audio is 16kHz signed 16-bit little-endian mono PCM, captured for up to 29 seconds and wrapped as WAV for transcription. Release or tap to stop capture and review the parsed intent.
 
 The companion intent console accepts the same commands:
@@ -59,6 +69,8 @@ Every command opens a confirmation card. A tap executes the reviewed draft; spee
 Double-tap calls the system exit flow with `shutDownPageContainer(1)`. The contextual menu exposes Voice, Drafts, Positions and Flatten All. The display uses three text containers, a single event capture container, 120ms coalescing and serialized display writes. Only entering or leaving the bordered confirmation card rebuilds the page.
 
 ## Trading and risk
+
+Run `npm run deposit-usdc` to transfer the configured wallet’s HyperEVM Testnet USDC balance to HyperCore Perps. The script prints both HyperEVM balances and requires testnet HYPE in the same wallet for gas.
 
 The client is fixed to `https://api.hyperliquid-testnet.xyz`. It reads `allMids`, `metaAndAssetCtxs`, `clearinghouseState` and `openOrders`. Mark prices come from `metaAndAssetCtxs`; mid prices are stored separately. Signed orders use IOC limits with a 1% price buffer, asset-specific size decimals and Hyperliquid's price precision rules.
 
