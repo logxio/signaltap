@@ -3,7 +3,9 @@ import express from 'express';
 import cors from 'cors';
 import { randomInt, randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync } from 'node:fs';
-import { BinanceClient, BINANCE_URL, planOrder } from './binance';
+import { resolve } from 'node:path';
+import { BinanceClient, BINANCE_URL, isSpotSymbol, planOrder } from './binance';
+import { ledgerReader, publicRateLimit, ReceiptArchive } from './ledger';
 import { RiskGuard } from './risk';
 import { parseIntent, quickDrafts, signalFrom, voiceCommand } from './intent';
 import { DiscordAdapter } from './discord';
@@ -12,8 +14,33 @@ import { add, compare, multiply } from './precision';
 import type { AccountState, DiscordRequest, Draft, Intent, OrderPlan, OrderResult, Receipt, Signal } from './types';
 
 const port = Number(process.env.PORT || 8787);
+const publicDemo = process.env.PUBLIC_DEMO === '1';
 const webPort = Number(process.env.VITE_DEV_PORT || 5173);
 const app = express();
+const binance = new BinanceClient();
+const auditPath = 'artifacts/audit.ndjson';
+const archive = new ReceiptArchive();
+const archiveReady = archive.load(auditPath).catch(() => {
+  console.error('The local receipt archive could not be read.');
+});
+const ledger = ledgerReader(binance, async () => { await archiveReady; return archive.list(); });
+const publicCors = cors({ origin: '*', methods: ['GET', 'HEAD', 'OPTIONS'] });
+app.use('/api/public', publicCors);
+app.get('/api/public/ledger', publicRateLimit(), async (_req, res) => {
+  try { res.json(await ledger()); }
+  catch { res.status(503).json({ error: 'The public ledger is unavailable.' }); }
+});
+app.get('/api/public/history/:symbol', publicRateLimit(), async (req, res) => {
+  const { symbol } = req.params;
+  if (typeof symbol !== 'string' || !isSpotSymbol(symbol)) { res.status(404).json({ error: 'Choose a tracked symbol.' }); return; }
+  res.json(await binance.priceHistory(symbol));
+});
+const dist = resolve('dist');
+app.get(/^\/ledger\/$/, (_req, res) => res.redirect(308, '/ledger'));
+app.get('/ledger', (_req, res, next) => res.sendFile('index.html', { root: dist }, error => { if (error) next(error); }));
+app.use(express.static(dist));
+if (publicDemo) app.use((_req, res) => { res.sendStatus(404); });
+
 const localOrigins = new Set([port, webPort].flatMap(port => [`http://localhost:${port}`, `http://127.0.0.1:${port}`]));
 const allowedOrigin = (origin?: string) => !origin || localOrigins.has(origin) || origin === process.env.COMPANION_ORIGIN;
 app.use((req, res, next) => {
@@ -24,14 +51,13 @@ app.use(cors({ origin: true, methods: ['GET', 'POST', 'OPTIONS'], allowedHeaders
 app.use(express.json({ limit: '16kb' }));
 
 const risk = new RiskGuard();
-const binance = new BinanceClient();
 let pairingCode = String(randomInt(100000, 1000000)), pairExpires = Date.now() + 600000;
 const sessions = new Map<string, number>();
 const requests = new Map<string, DiscordRequest & { intent: Intent }>();
 const signals: Signal[] = [];
 const logs: { id: number; timestamp: number; event: string; data: unknown }[] = [];
 const clients = new Set<express.Response>();
-mkdirSync('artifacts', { recursive: true });
+if (!publicDemo) mkdirSync('artifacts', { recursive: true });
 function publish(event: string, data: unknown) {
   for (const client of clients) client.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
@@ -39,7 +65,8 @@ function audit(event: string, data: unknown) {
   const row = { id: (logs.at(-1)?.id ?? 0) + 1, timestamp: Date.now(), event, data };
   logs.push(row);
   if (logs.length > 2000) logs.shift();
-  appendFileSync('artifacts/audit.ndjson', JSON.stringify(row) + '\n');
+  appendFileSync(auditPath, JSON.stringify(row) + '\n');
+  void archiveReady.then(() => archive.read(row));
   publish('audit', row);
 }
 function acceptSignal(signal: Signal) {
@@ -261,7 +288,8 @@ app.use((error: Error, _req: express.Request, res: express.Response, _next: expr
   audit('request.error', { error: error.message });
   res.status(400).json({ error: error.message });
 });
-app.listen(port, '127.0.0.1', () => {
+app.listen(port, publicDemo ? '0.0.0.0' : '127.0.0.1', () => {
+  if (publicDemo) { console.log(`SignalTap browser demo and ledger on port ${port}`); return; }
   console.log(`SignalTap backend http://127.0.0.1:${port} · Binance Spot Testnet · pair ${pairingCode}`);
   audit('server.started', { port, network: 'testnet' });
   void tick();

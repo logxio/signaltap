@@ -25,11 +25,24 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173`. The local companion pairs automatically with the backend on port 8787, or the `PORT` from `.env`. For a phone, build with a reachable HTTPS `VITE_API_URL`, add that origin to the manifest whitelist and set the exact WebView origin as `COMPANION_ORIGIN`. The remote companion uses the six-digit code printed by the backend.
+Open `http://localhost:5173` in a desktop or mobile browser. Swipe Down, Tap, then Swipe Down to see the feed, draft, confirmation and orders on a 576×288 G2 preview. Hold Voice Demo stages a sample order. Open [/ledger](http://localhost:5173/ledger) for the live Binance Spot Testnet order history.
+
+Open the same URL in the Even Hub simulator for the glasses bridge. The local companion pairs automatically with the backend on port 8787, or the `PORT` from `.env`. For Even App on a phone, build with a reachable HTTPS `VITE_API_URL`, add that origin to the manifest whitelist and set the exact WebView origin as `COMPANION_ORIGIN`. The remote companion uses the six-digit code printed by the backend.
+
+## Host the browser demo
+
+```sh
+npm run build
+PUBLIC_DEMO=1 node --import tsx server/index.ts
+```
+
+Serve this process behind HTTPS on the configured port. It serves the demo, the ledger and public hourly prices. Keep the Binance Spot Testnet credentials on the server for signed order history. The ledger merges exchange history with the local execution audit and shows an opaque receipt reference. [Verified ledger snapshot](artifacts/public-ledger.json)
 
 ## On the glasses
 
 Swipe down from **Glance Feed** for **Drafts**, or up for **Balances & Orders**. Tap a draft to review it. Tap the confirmation card to send, or swipe down to discard it. Double-tap on the feed opens the system exit flow through `shutDownPageContainer(1)`.
+
+The feed plots 24 hourly closes. The confirmation card shows the largest order's notional as a fraction of its cap. Each chart uses one 4-bit grayscale image container.
 
 Tap or hold to speak. Release to transcribe, then review the draft. The companion text console accepts the same commands.
 
@@ -64,6 +77,7 @@ npm run verify:api
 npm run verify:flow
 npm run build
 npm run pack
+npm run verify:browser
 ```
 
 `verify:api` records five live markets and signed balances. `verify:flow` sends a 0.01 ETH market buy, places and cancels a 0.01 ETH limit buy, and posts receipts to the configured Discord channel. Use a funded Testnet account with zero open ETH orders. The build produces [signaltap-0.1.0.ehpk](artifacts/signaltap-0.1.0.ehpk) for Even App 2.2.10 or later.

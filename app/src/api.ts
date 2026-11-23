@@ -5,8 +5,9 @@ export interface State {
   signal: Signal | null; drafts: string[]; discordRequests: DiscordRequest[];
 }
 export type { Draft, Receipt };
-const apiBase = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : 'http://localhost:8787')).replace(/\/$/, '');
-let token = sessionStorage.getItem('signaltap-session') || '';
+export const apiBase = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : 'http://localhost:8787')).replace(/\/$/, '');
+let token = '';
+export function resumeSession() { token = sessionStorage.getItem('signaltap-session') || ''; }
 const auth = () => token ? { Authorization: `Bearer ${token}` } : undefined;
 function forgetSession() { token = ''; sessionStorage.removeItem('signaltap-session'); }
 export async function api<T>(path: string, body?: unknown, raw = false): Promise<T> {

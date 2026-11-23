@@ -38,6 +38,19 @@ async function frame(filename, gate = false, allowBlank = false) {
     assert(border > 500, `Confirmation card must have a continuous high-contrast top border; got ${border}`);
     report.assertions.push(`confirmation border: ${border} lit pixels`);
   }
+  if (filename === '01_feed.png' || gate) {
+    const levels = new Set();
+    let bright = 0;
+    for (let y = 208; y < 236; y++) for (let x = 16; x < 288; x++) {
+      const offset = (y * png.width + x) * 4;
+      const alpha = png.data[offset + 3];
+      if (alpha > 0) levels.add(alpha);
+      if (alpha >= 244) bright++;
+    }
+    assert(levels.size >= 2 && bright >= 200, `${filename} Gray4 chart missing: ${levels.size} shades, ${bright} bright pixels`);
+    const graph = gate ? 'risk cap bar' : '24h sparkline';
+    report.assertions.push(`${graph}: ${levels.size} lit shades and ${bright} bright pixels in the image container`);
+  }
   const sha256 = createHash('sha256').update(buffer).digest('hex');
   assert(!report.frames.some(frame => frame.sha256 === sha256), `${filename} repeated an earlier framebuffer`);
   await writeFile(`artifacts/${filename}`, buffer);
@@ -59,6 +72,10 @@ await waitFor(async () => {
   liveState = s;
   return true;
 }, 'live Binance Spot Testnet account and Discord Gateway');
+await waitFor(async () => {
+  const image = PNG.sync.read(Buffer.from(await (await request('/api/screenshot/glasses')).arrayBuffer()));
+  return image.data[(235 * 576 + 32) * 4 + 3] > 0;
+}, '24h sparkline onscreen');
 report.account = { endpoint: liveState.infoUrl, equityUsd: liveState.account.equity, usdt: liveState.account.usdt, holdings: liveState.account.positions, openOrders: liveState.account.openOrders };
 await sleep(800);
 await frame('01_feed.png');

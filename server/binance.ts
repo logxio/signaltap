@@ -4,12 +4,16 @@ import { MAX_ORDER_NOTIONAL_USD } from './risk';
 import { COINS, type AccountState, type Balance, type Coin, type Market, type OpenOrder, type OrderInput, type OrderPlan, type OrderResult, type Position } from './types';
 
 export const BINANCE_URL = 'https://testnet.binance.vision';
+export const SPOT_SYMBOLS = COINS.map(coin => `${coin}USDT`);
+export const isSpotSymbol = (symbol: string) => SPOT_SYMBOLS.includes(symbol);
 type Method = 'GET' | 'POST' | 'DELETE';
 type Filter = { filterType: string } & Record<string, string | number | boolean>;
 type ExchangeOrder = {
   orderId: number; symbol: string; side: OpenOrder['side']; origQty: string; price: string;
   status: string; executedQty: string; cummulativeQuoteQty: string;
 };
+export type HistoricalOrder = ExchangeOrder & { type: string; time: number };
+export interface PriceHistory { closes: number[]; asOf: number | null; status: 'live' | 'cached' | 'unavailable' }
 
 class BinanceError extends Error {
   constructor(readonly httpStatus: number, readonly code?: number) {
@@ -53,6 +57,7 @@ export class BinanceClient {
   private clockSyncedAt = 0;
   private syncing?: Promise<void>;
   private refreshing?: Promise<Market[]>;
+  private histories = new Map<string, { value: PriceHistory; refreshAt: number; pending?: Promise<PriceHistory> }>();
 
   constructor(private key = process.env.BINANCE_TESTNET_API_KEY, private secret = process.env.BINANCE_TESTNET_API_SECRET) {
     this.configured = Boolean(key && secret);
@@ -97,8 +102,37 @@ export class BinanceClient {
     return this.refreshing;
   }
 
+  priceHistory(symbol: string): Promise<PriceHistory> {
+    if (!isSpotSymbol(symbol)) return Promise.reject(new Error('Choose a tracked symbol.'));
+    let entry = this.histories.get(symbol);
+    if (!entry) {
+      entry = { value: { closes: [], asOf: null, status: 'unavailable' }, refreshAt: 0 };
+      this.histories.set(symbol, entry);
+    }
+    const cache = entry;
+    if (cache.pending) return cache.pending;
+    if (Date.now() < cache.refreshAt) return Promise.resolve(cache.value);
+    cache.pending = this.request<unknown[]>('GET', 'klines', { symbol, interval: '1h', limit: '24' }).then(rows => {
+      const closes = rows.map(row => Array.isArray(row) ? Number(row[4]) : NaN);
+      if (closes.length !== 24 || closes.some(close => !Number.isFinite(close) || close <= 0)) throw new Error('Hourly closes are unavailable.');
+      cache.value = { closes, asOf: Date.now(), status: 'live' };
+      cache.refreshAt = Date.now() + 30_000;
+      return cache.value;
+    }).catch(() => {
+      cache.value = { ...cache.value, status: cache.value.closes.length ? 'cached' : 'unavailable' };
+      cache.refreshAt = Date.now() + 10_000;
+      return cache.value;
+    }).finally(() => { cache.pending = undefined; });
+    return cache.pending;
+  }
+
+  allOrders(symbol: string): Promise<HistoricalOrder[]> {
+    if (!isSpotSymbol(symbol)) return Promise.reject(new Error('Choose a tracked symbol.'));
+    return this.request<HistoricalOrder[]>('GET', 'allOrders', { symbol, limit: '100' }, true);
+  }
+
   private async fetchMarkets() {
-    const symbols = JSON.stringify(COINS.map(coin => `${coin}USDT`));
+    const symbols = JSON.stringify(SPOT_SYMBOLS);
     const [exchange, prices] = await Promise.all([
       this.request<{ symbols: { symbol: string; status: string; filters: Filter[] }[] }>('GET', 'exchangeInfo', { symbols }),
       this.request<{ symbol: string; price: string }[]>('GET', 'ticker/price', { symbols }),

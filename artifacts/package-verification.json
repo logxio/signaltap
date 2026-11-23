@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-11-23T11:12:39.208Z",
+  "timestamp": "2026-11-23T11:28:52.947Z",
   "artifact": "artifacts/signaltap-0.1.0.ehpk",
-  "bytes": 44522,
+  "bytes": 49489,
   "magic": "EHPK",
-  "sha256": "1640615cca733b013cfff8c5f8cb5ac0712c13270fe613c089234f5a9494c30c",
+  "sha256": "d98f99c42559171c66029d39763c701f031fbb64b4fd1a46e0e87fad7a341ab6",
   "sdk": "0.0.16",
   "sourceManifestMinAppVersion": "2.2.10",
   "packagedMinAppVersion": "2.2.10",

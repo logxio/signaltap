@@ -10,6 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "tsx --test tests/*.test.ts",
     "verify:api": "tsx scripts/verify-api.ts",
+    "verify:browser": "node scripts/verify-browser.mjs",
     "verify:simulator": "node scripts/verify_simulator.mjs",
     "pack": "npm run build && node scripts/pack.mjs",
     "verify:flow": "tsx scripts/verify-flow.ts"

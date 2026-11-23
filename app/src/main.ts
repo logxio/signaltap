@@ -1,14 +1,22 @@
 import './style.css';
-import { AudioInputSource, CreateStartUpPageContainer, MenuContainerProperty, MenuItemProperty, OsEventTypeList, RebuildPageContainer, TextContainerProperty, TextContainerUpgrade, waitForEvenAppBridge, type EvenAppBridge, type EvenHubEvent } from '@evenrealities/even_hub_sdk';
-import { api, events, pair, type Draft, type Receipt, type State } from './api';
+import { AudioInputSource, CreateStartUpPageContainer, ImageContainerProperty, ImageRawDataUpdate, ImageRawDataUpdateResult, MenuContainerProperty, MenuItemProperty, OsEventTypeList, RebuildPageContainer, TextContainerProperty, TextContainerUpgrade, waitForEvenAppBridge, type EvenAppBridge, type EvenHubEvent } from '@evenrealities/even_hub_sdk';
+import { api, apiBase, events, pair, resumeSession, type Draft, type Receipt, type State } from './api';
 import { eventTypeOf } from './events';
+import { glassesRow } from './glasses-text';
+import { capBar, GRAPH, paintGraph, sparkline } from './gray4';
+import { readHistory } from './public-api';
+import { mountPublic } from './public';
+import { hasNativeBridge } from './sandbox';
+import type { PriceHistory } from '../../server/binance';
 type View = 'feed' | 'drafts' | 'positions' | 'voice' | 'confirm' | 'receipt';
 let view: View = 'feed', cursor = 0, posCursor = 0, state: State | undefined, draft: Draft | undefined, receipt: Receipt | undefined;
 let exitPending = false, exited = false, startupAttempted = false;
-let bridge: EvenAppBridge | undefined, started = false, framed = false, busy = false, mic = false;
+let bridge: EvenAppBridge | undefined, started = false, busy = false, mic = false;
 let voiceText = '', notice = '', chunks: Uint8Array[] = [], bytes = 0;
 let timer: number | undefined, receiptTimer: number | undefined, captureTimer: number | undefined;
 let renderChain = Promise.resolve(), last = ['', '', ''];
+let lastLayout = '', lastGraph = '';
+let history: { symbol: string; data?: PriceHistory; refreshAt: number } | undefined;
 const $ = (id: string) => document.getElementById(id)!;
 const money = (n: number | undefined | null) => n == null ? 'n/a' : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const shorten = (s: string, n: number) => s.length > n ? s.slice(0, n - 1) + '…' : s;
@@ -26,6 +34,18 @@ function activeHolding() {
   return holdings.find(p => p.coin === state?.signal?.coin) ?? holdings[0];
 }
 function qty(value: string) { return Number(value).toLocaleString('en-US', { maximumFractionDigits: 8 }); }
+function refreshHistory(symbol: string) {
+  if (history?.symbol === symbol && Date.now() < history.refreshAt) return;
+  const request = { symbol, data: history?.symbol === symbol ? history.data : undefined, refreshAt: Infinity };
+  history = request;
+  void readHistory(symbol, apiBase)
+    .then(data => { request.data = data; }, () => {
+      if (request.data) request.data = { ...request.data, status: 'cached' };
+    }).finally(() => {
+      request.refreshAt = Date.now() + 30_000;
+      if (request === history) schedule();
+    });
+}
 function lines(): [string, string, string] {
   const coin = state?.signal?.coin ?? 'ETH';
   const mark = state?.markets.find(m => m.coin === coin)?.mark;
@@ -35,8 +55,10 @@ function lines(): [string, string, string] {
   let main = '', footer = 'Tap Voice   Swipe Drafts / Balances   2x Exit';
   if (view === 'feed') {
     const signal = state?.signal;
-    const price = mark ? `${coin} $${money(Number(mark))}${live ? '' : ' (cached)'}` : 'Connecting to Binance Spot Testnet…';
-    main = signal ? `Discord · ${shorten(signal.author, 24)} · #${shorten(signal.channel, 22)}\n${shorten(signal.text.replace(/\s+/g, ' '), 125)}\n${price} · ${signal.bias.toUpperCase()}`
+    const chart = history?.symbol === `${coin}USDT` ? history.data : undefined;
+    const tag = chart?.status === 'live' ? ' · 24h' : chart?.status === 'cached' ? ' · 24h cached' : '';
+    const price = mark ? `${coin} $${money(Number(mark))}${live ? '' : ' (cached)'}${tag}` : 'Connecting to Binance Spot Testnet…';
+    main = signal ? `Discord · ${shorten(signal.author, 20)} · #${shorten(signal.channel, 18)}\n${glassesRow(signal.text.replace(/\s+/g, ' '), 2)}\n${price} · ${signal.bias.toUpperCase()}`
       : `Discord · ${state?.discordStatus === 'connected' ? 'Listening for signals' : 'Connecting…'}\n${price}\n${state?.account.equity == null ? 'Loading spot balances…' : `Spot equity $${money(state.account.equity)}`}`;
   } else if (view === 'drafts') {
     const choices = draftChoices();
@@ -63,12 +85,12 @@ function lines(): [string, string, string] {
     const label = draft.intent.action === 'flatten' ? 'SELL ALL FREE BALANCES'
       : draft.intent.action === 'close' ? `SELL ${draft.intent.closePercent}% ${draft.intent.coin} FREE`
       : order ? `${order.type} ${order.side} ${qty(order.qty)} ${order.coin}` : '';
-    const reply = draft.intent.reply ? `Reply “${shorten(draft.intent.reply, 65)}”` : 'Discord receipt after execution';
+    const reply = draft.intent.reply ? glassesRow(`Reply “${shorten(draft.intent.reply, 65)}”`, 2) : 'Discord receipt after execution';
     main = order ? [label, `Last $${money(Number(order.mark))}${order.limitPrice ? ` · Limit $${money(Number(order.limitPrice))}` : ''}`,
       `Notional $${money(draft.orders.reduce((n, o) => n + Number(o.notional), 0))}${draft.orders.length > 1 ? ` · ${draft.orders.length} orders` : ' · Spot 1x'}`,
       `CAP OK · $${draft.cap} per order`, reply].join('\n')
       : cancelled.length ? `CANCEL ${cancelled.length} ${cancelled[0].coin} ORDER${cancelled.length > 1 ? 'S' : ''}\n${cancelled.slice(0, 2).map(o => `#${o.orderId} ${o.side} ${qty(o.qty)} @ $${money(Number(o.price))}`).join('\n')}\n${reply}`
-      : `POST TO DISCORD\n“${shorten(draft.intent.reply || '', 140)}”`;
+      : `POST TO DISCORD\n${glassesRow(`“${shorten(draft.intent.reply || '', 140)}”`, 4)}`;
     footer = busy ? 'Waiting for Binance and Discord…' : 'Tap Sign & Send   Down Cancel';
   } else if (view === 'receipt') {
     const results = receipt?.orders ?? [];
@@ -79,17 +101,34 @@ function lines(): [string, string, string] {
     ].filter(Boolean).join('\n');
     footer = 'Returning to Glance Feed…';
   }
-  if (notice && view !== 'confirm' && view !== 'receipt') main = `${main}\n${shorten(notice, 90)}`;
-  return [header, main, footer];
+  if (notice && view !== 'confirm' && view !== 'receipt') main = `${main}\n${shorten(notice, view === 'feed' ? 44 : 90)}`;
+  return [header, main.split('\n').slice(0, view === 'feed' ? 5 : 6).map(row => glassesRow(row)).join('\n'), footer];
 }
 function menu() { return new MenuContainerProperty({ menuItems: ['Voice', 'Drafts', 'Balances', 'Sell All'].map((itemName, i) => new MenuItemProperty({ itemID: i + 1, itemName })) }); }
-function containers(content: string[], confirm: boolean) {
-  return content.map((text, i) => new TextContainerProperty({ containerID: i + 1, containerName: ['header', 'main', 'footer'][i], xPosition: 0, yPosition: [0, 44, 246][i], width: 576, height: [42, 200, 42][i], textColor: i === 1 ? 4 : 2, isEventCapture: i === 1 ? 1 : 0, paddingLength: i === 1 ? 8 : 2, borderWidth: i === 1 && confirm ? 2 : 0, borderColor: i === 1 && confirm ? 15 : 0, content: text }));
+const imageSlot = { xPosition: GRAPH.x, yPosition: GRAPH.y, width: GRAPH.width, height: GRAPH.height, containerID: 4, containerName: 'chart' };
+function containers(content: string[], confirm: boolean, graph: string) {
+  return {
+    containerTotalNum: 3 + Number(Boolean(graph)),
+    textObject: content.map((text, i) => new TextContainerProperty({
+      containerID: i + 1, containerName: ['header', 'main', 'footer'][i],
+      xPosition: 0, yPosition: [0, 44, 246][i], width: 576, height: [42, graph === 'price' ? 160 : 200, 42][i],
+      textColor: i === 1 ? 4 : 2, isEventCapture: i === 1 ? 1 : 0, paddingLength: i === 1 ? 8 : 2,
+      borderWidth: i === 1 && confirm ? 2 : 0, borderColor: i === 1 && confirm ? 15 : 0, content: text,
+    })),
+    ...(graph ? { imageObject: [new ImageContainerProperty(imageSlot)] } : {}),
+    menuObject: menu(),
+  };
 }
 async function render() {
+  const symbol = `${state?.signal?.coin ?? 'ETH'}USDT`;
+  if (view === 'feed') refreshHistory(symbol);
   const content = lines(), confirm = view === 'confirm';
-  const exposure = confirm ? Math.max(0, ...draft!.orders.map(o => Number(o.notional))) : 0;
-  const cap = state?.risk.maxNotional || 500, x = 4 + 232 * Math.min(1, exposure / cap);
+  const exposure = confirm ? Math.max(0, ...(draft?.orders ?? []).map(o => Number(o.notional))) : 0;
+  const cap = (confirm ? draft?.cap : state?.risk.maxNotional) ?? 500, x = 4 + 232 * Math.min(1, exposure / cap);
+  const graph = view === 'feed' ? 'price' : confirm && draft?.orders.length ? 'risk' : '';
+  const closes = history?.symbol === symbol ? history.data?.closes ?? [] : [];
+  const graphKey = graph === 'price' ? `${symbol}:${closes.join(',')}` : graph === 'risk' ? `${exposure}:${cap}` : '';
+  const layout = `${confirm}:${graph}`;
   safeText('risk-exposure', `$${money(exposure)} / $${cap}`);
   $('risk-fill').setAttribute('x2', String(x)); $('risk-point').setAttribute('cx', String(x));
   ['hud-header', 'hud-main', 'hud-footer'].forEach((id, i) => safeText(id, content[i]));
@@ -99,13 +138,13 @@ async function render() {
   if (!started) {
     if (startupAttempted) return;
     startupAttempted = true;
-    const result = await bridge.createStartUpPageContainer(new CreateStartUpPageContainer({ containerTotalNum: 3, textObject: containers(content, confirm), menuObject: menu() }));
+    const result = await bridge.createStartUpPageContainer(new CreateStartUpPageContainer(containers(content, confirm, graph)));
     if (result !== 0) throw new Error(`Display startup returned ${result}`);
-    started = true; framed = confirm; last = content;
-  } else if (framed !== confirm) {
-    const ok = await bridge.rebuildPageContainer(new RebuildPageContainer({ containerTotalNum: 3, textObject: containers(content, confirm), menuObject: menu() }));
+    started = true; lastLayout = layout; last = content;
+  } else if (lastLayout !== layout) {
+    const ok = await bridge.rebuildPageContainer(new RebuildPageContainer(containers(content, confirm, graph)));
     if (!ok) throw new Error('Display rebuild was rejected.');
-    framed = confirm; last = content;
+    lastLayout = layout; lastGraph = ''; last = content;
   } else {
     for (let i = 0; i < 3; i++) if (last[i] !== content[i]) {
       const ok = await bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: i + 1, containerName: ['header', 'main', 'footer'][i], content: content[i] }));
@@ -113,6 +152,18 @@ async function render() {
     }
     last = content;
   }
+  if (lastGraph === graphKey) return;
+  const imageData = graph === 'price' ? sparkline(closes) : graph === 'risk' ? capBar(exposure, cap) : undefined;
+  paintGraph($('hud-graph') as HTMLCanvasElement, graph === 'price' && !closes.length ? undefined : imageData);
+  if (imageData) {
+    const { containerID, containerName } = imageSlot;
+    const result = await bridge.updateImageRawData(new ImageRawDataUpdate({ containerID, containerName, imageData }));
+    if (result !== ImageRawDataUpdateResult.success) {
+      safeText('notice', `G2 chart update returned ${result}.`);
+      return;
+    }
+  }
+  lastGraph = graphKey;
 }
 function schedule() {
   if (timer !== undefined) return;
@@ -265,7 +316,27 @@ $('pair-form').onsubmit = e => {
   e.preventDefault();
   run(async () => { await pair(($('pair-input') as HTMLInputElement).value); await connect(); safeText('notice', 'Paired.'); });
 };
-run(async () => { try { await connect(); } catch (error) { $('pair-form').hidden = false; showError(error); } });
-void waitForEvenAppBridge().then(b => { bridge = b; safeText('bridge-status', 'G2 connected'); bridge.onEvenHubEvent(event => run(() => route(event))); schedule(); }).catch(showError);
+const ledgerPage = /^\/ledger\/?$/.test(location.pathname);
+if (ledgerPage) mountPublic(true);
+else {
+  const unmount = hasNativeBridge(window) ? undefined : mountPublic(false);
+  function connectBridge() {
+    if (!hasNativeBridge(window)) return;
+    window.removeEventListener('flutterInAppWebViewPlatformReady', connectBridge);
+    window.removeEventListener('evenAppBridgeReady', connectBridge);
+    void waitForEvenAppBridge().then(b => {
+      unmount?.();
+      bridge = b;
+      $('companion').hidden = false;
+      safeText('bridge-status', 'G2 connected');
+      bridge.onEvenHubEvent(event => run(() => route(event)));
+      resumeSession();
+      run(async () => { try { await connect(); } catch (error) { $('pair-form').hidden = false; showError(error); } });
+      schedule();
+    }).catch(showError);
+  }
+  window.addEventListener('flutterInAppWebViewPlatformReady', connectBridge);
+  window.addEventListener('evenAppBridgeReady', connectBridge);
+  connectBridge();
+}
 window.addEventListener('beforeunload', () => { stream?.abort(); if (mic) void bridge?.audioControl(false); });
-schedule();

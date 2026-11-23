@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SignalTap</title></head>
-<body><main>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SignalTap</title><link rel="icon" href="data:,"></head>
+<body><main id="companion" hidden>
 <header class="top"><a class="brand" href="./">SignalTap<span class="dot"></span></a><span class="environment">BINANCE SPOT TESTNET</span><span id="bridge-status">Companion console</span></header>
 <div id="market-tape" class="tape"></div>
 <section class="workspace">
   <div class="focus"><div class="section-line"><h1 id="view-name">Glance Feed</h1><span>576 × 288</span></div>
-    <div class="optic"><div id="hud" data-view="feed"><div id="hud-header"></div><div id="hud-main">SignalTap<br>Connecting to live Testnet markets…</div><div id="hud-footer">Tap Voice   Swipe Drafts / Balances   2x Exit</div></div></div>
+    <div class="optic"><div id="hud" data-view="feed"><div id="hud-header"></div><div id="hud-main">SignalTap<br>Connecting to live Testnet markets…</div><canvas id="hud-graph" width="272" height="28" hidden></canvas><div id="hud-footer">Tap Voice   Swipe Drafts / Balances   2x Exit</div></div></div>
     <nav class="gestures" aria-label="Glasses touchpad"><button data-action="up">↑ Up</button><button data-action="down">↓ Down</button><button data-action="click">Tap</button><button data-action="double_click">Double tap</button><button data-action="long_press">Hold</button><button data-action="long_press_release">Release</button></nav>
     <div class="signal"><span id="signal-source">Waiting for Discord alpha</span><p id="signal-text">Messages about tracked markets appear here.</p></div>
     <form id="intent-form" class="command"><label for="intent-input">Intent console</label><div><input id="intent-input" value="buy 0.05 eth and reply In" autocomplete="off" aria-label="Voice text test"><button>Review ↗</button></div></form>
@@ -18,4 +18,30 @@
 </section>
 <details class="audit" open><summary>Audit stream <span>Structured execution events</span></summary><div id="audit" role="log"></div></details>
 <footer>SignalTap 0.1 <span>Discord → intent → physical tap → Testnet receipt</span></footer>
+</main>
+<main id="public" hidden>
+  <header class="public-top"><a class="public-brand" href="./">SignalTap</a><a id="public-link" href="./ledger">Open ledger</a></header>
+  <h1 id="public-title">Try SignalTap</h1>
+  <div class="public-grid">
+    <section id="demo-main" aria-label="G2 optical preview">
+      <div class="demo-meta"><span id="demo-view" aria-live="polite">Glance Feed</span><span>576 × 288</span></div>
+      <div class="demo-optic"><canvas id="demo-hud" role="img" width="576" height="288"></canvas></div>
+      <nav class="demo-buttons" aria-label="Glasses temple and R1 gestures">
+        <button data-gesture="up">Swipe Up</button><button data-gesture="down">Swipe Down</button><button data-gesture="click">Tap</button>
+        <button id="demo-voice">Hold Voice Demo</button><button data-gesture="double_click">Double Tap</button>
+      </nav>
+      <p class="demo-hint">Swipe Down to open drafts. Tap to review. Swipe Down to cancel and see orders.</p>
+    </section>
+    <section class="public-ledger" aria-label="Exchange ledger">
+      <h2 id="ledger-title">Binance Spot Testnet ledger</h2>
+      <div class="ledger-meta"><span id="public-status" role="status">Connecting to Binance Spot Testnet</span><span id="ledger-freshness"></span></div>
+      <p id="ledger-empty" hidden>No receipts to display.</p>
+      <div class="ledger-scroll" tabindex="0" aria-label="Exchange orders">
+        <table id="ledger-table" hidden>
+          <thead><tr><th scope="col">Order ID</th><th scope="col">Symbol</th><th class="ledger-detail" scope="col">Side</th><th class="ledger-detail" scope="col">Type</th><th class="ledger-detail" scope="col">Price</th><th class="ledger-detail" scope="col">Filled qty</th><th scope="col">Status</th><th class="ledger-detail" scope="col">Time</th><th class="ledger-detail" scope="col">Receipt ref</th></tr></thead>
+          <tbody id="ledger-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 </main><script type="module" src="/src/main.ts"></script></body></html>
