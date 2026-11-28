@@ -45,7 +45,8 @@ export function mountPublic(onLedgerPage: boolean) {
     const closes = history?.closes ?? [];
     const last = closes.at(-1);
     const estimate = last === undefined ? 17.25 : last * 0.01;
-    const fill = filled ? `${amount(filled.executedQty)} ETH at $${usd(Number(filled.price))}` : 'Waiting for the first fill';
+    const filledAsset = filled ? filled.symbol.replace(/USDT$/, '') : 'ETH';
+    const fill = filled ? `${amount(filled.executedQty)} ${filledAsset} at $${usd(Number(filled.price))}` : 'Waiting for the first fill';
     const pages: Record<SandboxView, () => Page> = {
       feed: () => splitPage('feed', 'Feed', filled ? `Last fill · #${filled.orderId}` : 'Listening on Telegram',
         `${fill}\nBinance Spot Testnet${history?.status === 'cached' ? '\nCached price' : ''}`, 'Tap voice   Swipe drafts   2x exit',

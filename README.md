@@ -8,11 +8,11 @@ Read Telegram trade signals on Even G2. Speak an order, review its size and risk
 
 | Verification | Result |
 | --- | --- |
-| Binance Spot Testnet **#11832798** | **CANCELED**. The operator tapped **Cancel Order** on Telegram group message **#8**. [Live verification](artifacts/live-e2e-verification.json) |
+| Binance Spot Testnet **#11832798** | **CANCELED**. Operator tapped **Cancel Order** on Telegram group message **#8** (manual session record verified against live exchange `allOrders`). [Live verification](artifacts/live-e2e-verification.json) |
 | Binance Spot Testnet **#11820915** | **FILLED**. Market buy of **0.01 ETH** at **1,728.65 USDT**. [Execution record](artifacts/flow-verification.json) |
 | Unit tests | **89/89 passed**. [Test results](artifacts/unit-tests.txt) |
 | [.ehpk package](artifacts/signaltap-0.1.0.ehpk) | Official Even Hub CLI accepted it. Zero credentials found by the package scan. [Verification](artifacts/package-verification.json) |
-| Package SHA256 | `518f48473a49ac4dd5a400df98c9839509ba8a0e2ca7aabe15f4e580ed2173bd` |
+| Package SHA256 | `9ee2db62668ee42f7709eaf59e4e36e2fa03311d048792d37f69c03d15acdae6` |
 
 **Heads Up Hackathon.** Track 03 Exchanges & Stocks · Track 01 Messaging & News · Best Telegram Integration.
 
@@ -20,7 +20,7 @@ Read Telegram trade signals on Even G2. Speak an order, review its size and risk
 
 ## From signal to receipt
 
-Swipe from the 4 bit, 576 × 288 feed to **Drafts**, or hold and say “buy 0.01 ETH and reply In.” Release to review the draft, then tap **Tap to Sign**. The companion supports local whisper.cpp transcription. The backend applies Binance lot and tick sizes, enforces the order cap and consumes the session bound confirmation token once. The configured Telegram operator can cancel a resting order from its receipt.
+Swipe from the 4 bit, 576 × 288 feed to **Drafts**, or hold and say “buy 0.01 ETH and reply In.” Release to review the draft, then tap **Tap to Sign** (the companion forwards the tap flag with a single use session token; hardware signed tap attestation is requested in [Feature Request #3](FEATURE_REQUESTS.md#3-hardware-signed-physical-tap-confirmation-nonce-for-high-stakes-financial-actions)). The companion supports local whisper.cpp transcription. The backend applies Binance lot and tick sizes, enforces the order cap and consumes the session bound confirmation token once. The configured Telegram operator can cancel a resting order from its receipt.
 
 The public browser preview replays signing with the latest filled receipt. The separate exchange ledger shows actual orders from Binance Spot Testnet.
 
