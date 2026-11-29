@@ -2,7 +2,7 @@
 
 Read Telegram trade signals on Even G2. Speak an order, review its size and risk, then tap the temple to send it to Binance Spot Testnet. The bot posts the receipt where the signal started.
 
-[![SignalTap on Even G2. See the HUD, tap to sign, and open the live exchange ledger.](artifacts/signaltap-hero-8s.gif)](https://signaltap.yansu.me)
+[![SignalTap on Even G2. Live 4-bit optical HUD paired with the live Binance Spot Testnet ledger.](artifacts/signaltap-hero-2x.png)](https://signaltap.yansu.me)
 
 **Try it without signing in.** [Live demo](https://signaltap.yansu.me) · [Exchange ledger](https://signaltap.yansu.me/ledger) · [Ledger JSON](https://signaltap.yansu.me/api/public/ledger) · [@signaltap_g2_bot](https://t.me/signaltap_g2_bot)
 
